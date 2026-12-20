@@ -1,0 +1,113 @@
+// 內建預設素材：檔案放在 public/default-assets/，首次開啟時走真實匯入流程加入素材庫（圖片不離開本機）
+import { importFiles, getAsset, saveAsset, listAssets, updateVariantGeometry } from '../storage/assetRepo.js'
+import { getSetting, setSetting } from '../storage/db.js'
+
+export const DEFAULT_ASSETS = [
+  { file: 'adagency_empty.png', name: '廣告公司空辦公室', category: '共用/參考底圖', style: '現代', baseScale: 1, autoTrim: false, tags: ['底圖', '辦公室'] },
+  // 櫻花咖啡廳：家具已畫在底圖上，只能當背景（原圖 1672×941 等比放大成統一規格 1920×1080，等角約 24°）
+  { file: 'cafe_sakura_1080.png', name: '櫻花咖啡廳', category: '共用/參考底圖', style: '現代', baseScale: 1, autoTrim: false, tags: ['底圖', '咖啡廳'] },
+  { file: 'reception_marble_fixed.png', name: '大理石接待櫃檯', category: '都市/家具', style: '現代', baseScale: 0.33, autoTrim: true, tags: ['櫃檯', '接待'] },
+  { file: 'sofa3_front.png', name: '三人沙發', category: '都市/家具', style: '現代', baseScale: 0.4, autoTrim: true, tags: ['沙發'] },
+  { file: 'armchair_front.png', name: '單人扶手椅', category: '都市/家具', style: '現代', baseScale: 0.5, autoTrim: true, tags: ['椅子', '沙發'] },
+  // 主角：同一素材的正面／背面（檔名 _front/_back 自動合併方向）。0.5 倍約 128px 高，對應底圖約 1 公分≈0.7px 的比例
+  { file: 'boss_front.png', name: '主角（女）', category: '角色/主角', style: '現代', baseScale: 0.5, autoTrim: true, tags: ['人物', '主角', '比例尺'] },
+  { file: 'boss_back.png', name: '主角（女）', category: '角色/主角', style: '現代', baseScale: 0.5, autoTrim: true, tags: ['人物', '主角', '比例尺'] },
+  // NPC（char06 與主角 boss.png 為同一張，已省略）：與主角同規格的 6×2 動作表，取正面站立、背面站立兩格
+  { file: 'char01_front.png', name: 'NPC 01', category: '角色/NPC', style: '現代', baseScale: 0.5, autoTrim: true, tags: ['人物', 'NPC'] },
+  { file: 'char01_back.png', name: 'NPC 01', category: '角色/NPC', style: '現代', baseScale: 0.5, autoTrim: true, tags: ['人物', 'NPC'] },
+  { file: 'char02_front.png', name: 'NPC 02', category: '角色/NPC', style: '現代', baseScale: 0.5, autoTrim: true, tags: ['人物', 'NPC'] },
+  { file: 'char02_back.png', name: 'NPC 02', category: '角色/NPC', style: '現代', baseScale: 0.5, autoTrim: true, tags: ['人物', 'NPC'] },
+  { file: 'char03_front.png', name: 'NPC 03', category: '角色/NPC', style: '現代', baseScale: 0.5, autoTrim: true, tags: ['人物', 'NPC'] },
+  { file: 'char03_back.png', name: 'NPC 03', category: '角色/NPC', style: '現代', baseScale: 0.5, autoTrim: true, tags: ['人物', 'NPC'] },
+  { file: 'char04_front.png', name: 'NPC 04', category: '角色/NPC', style: '現代', baseScale: 0.5, autoTrim: true, tags: ['人物', 'NPC'] },
+  { file: 'char04_back.png', name: 'NPC 04', category: '角色/NPC', style: '現代', baseScale: 0.5, autoTrim: true, tags: ['人物', 'NPC'] },
+  { file: 'char05_front.png', name: 'NPC 05', category: '角色/NPC', style: '現代', baseScale: 0.5, autoTrim: true, tags: ['人物', 'NPC'] },
+  { file: 'char05_back.png', name: 'NPC 05', category: '角色/NPC', style: '現代', baseScale: 0.5, autoTrim: true, tags: ['人物', 'NPC'] }
+]
+
+const SETTING_KEY = 'defaultAssetsSeeded'
+const FILES_KEY = 'defaultAssetsSeededFiles'
+const FIRST_BATCH = ['adagency_empty.png', 'reception_marble_fixed.png', 'sofa3_front.png', 'armchair_front.png']
+let running = null
+
+async function fetchFile(name) {
+  const res = await fetch(`${import.meta.env.BASE_URL}default-assets/${name}`)
+  if (!res.ok) throw new Error(`讀取預設素材 ${name} 失敗`)
+  const blob = await res.blob()
+  return new File([blob], name, { type: blob.type || 'image/png' })
+}
+
+/**
+ * 匯入預設素材。已匯入過（或使用者刪除後）不會自動再加，除非 force。
+ * 回傳 { added, existing, errors }
+ */
+// 已匯入的預設素材若仍是舊的預設比例，改成新比例（建立新修訂版，已放進場景的物件不受影響）
+const SCALE_FIXES = [{ key: 'fixSofaScale04', alias: 'sofa3_front', from: 0.5, to: 0.4 }]
+// 舊版把主角放在「共用/角色比例尺」，改到「角色/主角」
+const CATEGORY_FIXES = [{ key: 'fixBossCategory', alias: 'boss_front', from: '共用/角色比例尺', to: '角色/主角' }]
+async function applyScaleFixes() {
+  for (const fx of CATEGORY_FIXES) {
+    if (await getSetting(fx.key, false)) continue
+    for (const a of await listAssets()) {
+      if ((a.aliases || []).includes(fx.alias) && a.category === fx.from) {
+        a.category = fx.to
+        await saveAsset(a)
+      }
+    }
+    await setSetting(fx.key, true)
+  }
+  for (const fx of SCALE_FIXES) {
+    if (await getSetting(fx.key, false)) continue
+    for (const a of await listAssets()) {
+      if (!(a.aliases || []).includes(fx.alias)) continue
+      for (const [dir, v] of Object.entries(a.variants || {})) {
+        if (Math.abs((v.baseScale || 1) - fx.from) < 1e-6) await updateVariantGeometry(a.id, dir, { baseScale: fx.to })
+      }
+    }
+    await setSetting(fx.key, true)
+  }
+}
+
+export function ensureDefaultAssets({ force = false } = {}) {
+  if (running) return running
+  running = (async () => {
+    // 已匯入過的檔案不再自動加入（使用者刪除後也不會復活）；之後新增的預設素材會補進來
+    let seeded = await getSetting(FILES_KEY, null)
+    if (!seeded) seeded = (await getSetting(SETTING_KEY, false)) ? [...FIRST_BATCH] : []
+    const todo = DEFAULT_ASSETS.filter((d) => force || !seeded.includes(d.file))
+    const summary = { added: 0, existing: 0, errors: [] }
+    if (!todo.length) {
+      await applyScaleFixes()
+      return summary
+    }
+    for (const def of todo) {
+      try {
+        const file = await fetchFile(def.file)
+        const [r] = await importFiles([file], { category: def.category, style: def.style, setName: '預設素材', tags: ['預設', ...def.tags], autoTrim: def.autoTrim, mergeDirections: true, baseScale: def.baseScale })
+        if (!r?.assetId) {
+          summary.errors.push(`${def.file}：${r?.message || '匯入失敗'}`)
+          continue
+        }
+        if (r.status === 'added') {
+          const a = await getAsset(r.assetId)
+          a.name = def.name
+          a.aliases = [...new Set([...(a.aliases || []), def.file.replace(/\.[^.]+$/, '')])]
+          a.needsCalibration = false
+          a.license = { ...a.license, author: '使用者提供' } // 授權狀態維持「待確認」，由使用者自行填寫
+          await saveAsset(a)
+          summary.added++
+        } else summary.existing++
+        if (!seeded.includes(def.file)) seeded.push(def.file)
+      } catch (err) {
+        summary.errors.push(err.message)
+      }
+    }
+    await setSetting(SETTING_KEY, true)
+    await setSetting(FILES_KEY, seeded)
+    await applyScaleFixes()
+    return summary
+  })().finally(() => {
+    running = null
+  })
+  return running
+}

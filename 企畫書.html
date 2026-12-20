@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>場景編輯器企畫書</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eef3f3,#0b1313);--side:light-dark(#0f7d73,#0a2523);--card:light-dark(#ffffff,#122020);
+--ink:light-dark(#0f1c1c,#e6f0ef);--mute:light-dark(#5b6b6b,#94a8a6);--line:light-dark(#dfe7e6,#223333);
+--teal:#0f9b8e;--teal2:#35c4b5;--soft:light-dark(#e3f4f2,#143331);--warn:#d98a00;--warnbg:light-dark(#fff3dc,#3a2c0c);
+--todo:light-dark(#a7b3b2,#4e605e)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:14px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 "Noto Sans TC",system-ui,sans-serif;display:grid;grid-template-columns:270px minmax(0,1fr)}
+h1,h2,h3,p{margin:0}
+/* 側欄目錄 */
+.side{background:var(--side);color:#fff;padding:18px 12px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{display:flex;gap:10px;align-items:center;margin:0 4px 14px}
+.brand i{width:36px;height:36px;border-radius:8px;background:#fff;color:var(--teal);display:grid;place-items:center;font-style:normal;font-weight:900}
+.brand b{display:block;font-size:16px}.brand small{opacity:.75;font-size:12px}
+.side .grp{font-size:12px;opacity:.65;margin:14px 8px 4px}
+.side a{display:block;color:#fff;text-decoration:none;padding:5px 10px;border-radius:7px;font-size:13px;opacity:.88}
+.side a:hover,.side a:focus-visible{background:rgba(255,255,255,.16);opacity:1;outline:none}
+.side a.tab{display:flex;justify-content:space-between;gap:6px;font-size:14px;padding:7px 10px}.side a.tab em{font-style:normal;font-size:11px;background:rgba(255,255,255,.2);border-radius:99px;padding:0 8px;align-self:center}.side a.on{background:rgba(255,255,255,.22);opacity:1;font-weight:700}.page{display:none}.page.show{display:block}#overview.show{display:grid;gap:16px}.pnav{display:flex;justify-content:space-between;gap:10px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}.pnav a{color:var(--teal);text-decoration:none;font-size:14px;padding:8px 0}
+.side summary{cursor:pointer;padding:7px 10px;border-radius:7px;font-size:14px;font-weight:700;display:flex;justify-content:space-between;gap:6px;list-style:none}
+.side summary::-webkit-details-marker{display:none}
+.side summary:hover{background:rgba(255,255,255,.12)}
+.side summary em{font-style:normal;font-size:11px;font-weight:500;background:rgba(255,255,255,.2);border-radius:99px;padding:0 8px;align-self:center}
+.side details a{padding-left:22px;font-size:12.5px}
+/* 主區 */
+main{padding:18px 24px 40px;display:grid;gap:16px;align-content:start}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center}
+.head h1{font-size:26px;font-weight:900}
+.head p{color:var(--mute);font-size:13px}
+.tags{display:flex;gap:8px;flex-wrap:wrap}
+.tags span{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px}
+.tags .hl{background:var(--teal);color:#fff;border-color:var(--teal);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h2{font-size:17px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.card h2 small{color:var(--teal);font-weight:500;font-size:12px}
+.sec{font-size:22px;font-weight:900;margin-top:14px;padding-left:12px;border-left:5px solid var(--teal)}
+.sec small{display:block;font-size:13px;font-weight:400;color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.kpi{display:flex;gap:10px;align-items:center;padding:12px}
+.kpi .t{font-size:12px;color:var(--mute)}.kpi .v{font-size:22px;font-weight:900;line-height:1.1}.kpi .s{font-size:12px;color:var(--teal)}
+.kpi svg{flex:none}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.hb{display:grid;grid-template-columns:8em minmax(0,1fr) 4.5em;gap:10px;align-items:center;margin-bottom:10px;font-size:13px}
+.hb .tr{height:18px;background:var(--soft);border-radius:4px;overflow:hidden}
+.hb .tr span{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--teal),var(--teal2))}
+.hb b{text-align:right}
+.st{font-size:12px;border-radius:99px;padding:1px 10px;white-space:nowrap;font-weight:500}
+.ok{background:var(--soft);color:var(--teal)}.no{background:var(--warnbg);color:var(--warn)}
+.alert{border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:8px;border:1px solid}
+.alert b{display:block}.alert p{font-size:13px;color:var(--mute)}
+.alert.w{background:var(--warnbg);border-color:var(--warn)}.alert.g{background:var(--soft);border-color:var(--teal)}
+/* 功能卡 */
+.mhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.mhead h2{margin:0}
+.mintro{color:var(--mute);font-size:14px;margin-bottom:12px}
+.feats{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.feats div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px}
+.feats b{display:block;font-size:14px;margin-bottom:2px}
+.feats span{color:var(--mute)}
+.feats div:target{outline:2px solid var(--teal)}
+/* 說明書 */
+.man h3{font-size:15px;margin:14px 0 6px}
+.man ol,.man ul{margin:0;padding-left:1.4em}
+.man li{margin-bottom:6px}
+.tip{background:var(--soft);border-radius:8px;padding:9px 12px;font-size:13.5px;margin-top:10px}
+.tip.w{background:var(--warnbg)}
+kbd{font:12px/1 "Noto Sans TC",system-ui;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:2px 6px;background:var(--bg)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:500;font-size:12px}
+.scr{overflow-x:auto}
+.foot{color:var(--mute);font-size:12px}
+@media(max-width:1400px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1000px){.r2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:800px){body{grid-template-columns:minmax(0,1fr)}.side{position:static;height:auto}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+
+<nav class="side" id="toc">
+  <div class="brand"><i>S</i><div><b>Scene Studio</b><small>遊戲場景編輯器</small></div></div>
+  <div class="grp">企畫總覽</div>
+  <a href="#overview">總覽儀表板</a>
+  <div class="grp">功能清單（M1–M6）</div>
+  <div id="toc-m"></div>
+  <div class="grp">產品使用說明書</div>
+  <div id="toc-g"></div>
+</nav>
+
+<main id="top">
+  <div class="head">
+    <div>
+      <h1>Scene Studio 場景編輯器｜企畫書與使用說明</h1>
+      <p>讓美術與企劃自己排遊戲場景：整理素材、擺家具、設定哪裡能走、誰能對話，一鍵交給遊戲程式</p>
+    </div>
+    <div class="tags"><span>網頁工具・免安裝</span><span>資料存在自己電腦</span><span class="hl">更新 2026-12-20</span></div>
+  </div>
+
+  <div class="page" id="overview">
+  <section class="kpis" id="kpi"></section>
+
+  <section class="r2">
+    <div class="card">
+      <h2>各階段完成度 <small>M1–M6</small></h2>
+      <div id="msb"></div>
+    </div>
+    <div class="card">
+      <h2>目前狀態一句話</h2>
+      <div class="alert g"><b>M1–M5：「做場景」已經可以完整使用</b><p>匯入素材、擺放、對齊地板、設定可走區與 NPC、匯出圖片或遊戲資料包，都能操作，並有自動化測試。</p></div>
+      <div class="alert w"><b>M6：還不能「在工具裡試玩」</b><p>角色實際走動、自動找路、走到櫃檯才跳對話、換房間、遊戲端範例頁，是下一階段。</p></div>
+      <div class="alert g"><b>可以直接展示</b><p>現代廣告公司大廳、古代客棧兩個示範場景，以及「星耀廣告大廳」入門場景。</p></div>
+    </div>
+  </section>
+
+  </div>
+  <div id="mods" style="display:contents"></div>
+  <div id="guide" class="man" style="display:contents"></div>
+
+  <section class="card man page" id="g-keys">
+    <h2>快捷鍵一覽 <small>不記也沒關係，按鈕都找得到</small></h2>
+    <div class="scr"><table><thead><tr><th>按鍵</th><th>做什麼</th></tr></thead><tbody id="keys"></tbody></table></div>
+  </section>
+
+  <section class="card man page" id="g-faq">
+    <h2>常見問題</h2>
+    <div id="faq"></div>
+  </section>
+
+  <p class="foot">本頁依原始碼、README 與 PROGRESS.md 整理。測試數為目前程式中的測試案例數（單元 73、流程 9），本頁製作時未重新執行。</p>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const ring=(p,txt)=>{const r=24,L=2*Math.PI*r;return `<svg width="60" height="60" viewBox="0 0 60 60"><circle cx="30" cy="30" r="${r}" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="30" cy="30" r="${r}" fill="none" stroke="var(--teal)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${L*p} ${L}" transform="rotate(-90 30 30)"/><text x="30" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">${txt}</text></svg>`};
+
+/* ===== M1–M6 功能 ===== */
+const MS=[
+{id:"m1",n:"M1 專案與素材",ok:1,intro:"把美術圖片收進一個共用的素材庫，整理好之後每個專案、每個場景都能拿來用。",f:[
+["建立與管理專案","新增、改名、複製一份、封存；刪掉的會先進回收筒，還能救回來"],
+["建立場景","可以從空白、從一張底圖、或從存好的場景模板開始"],
+["一次匯入很多張圖","選檔案或直接把圖片拖進頁面，一次可以丟一整批"],
+["自動擋掉壞檔","壞掉的圖、動畫圖、SVG 等不支援的格式會被擋下，並逐張告訴你原因"],
+["自動去除重複","同一張圖不會存兩份；檔名不同也認得出來"],
+["自動裁掉透明邊","圖片四周多餘的透明空白會被裁掉，隨時可以還原"],
+["自動合併家具方向","sofa_front 和 sofa_back 會自動變成同一件沙發的正面與背面"],
+["預設比例","家具畫得比底圖大時，匯入時選 0.5 倍，放進場景就是正確大小"],
+["搜尋與篩選","用名稱、標籤、分類、風格、方向找素材，條件可以疊加"],
+["快速清單","收藏、最近使用、這個專案用過、從沒用過、缺方向、待確認授權、缺圖"],
+["素材詳細資料","看大小、方向圖、錨點（腳踩的位置），以及被哪些場景用到"],
+["授權紀錄","記錄來源、作者、能不能商用、能不能轉售；私人備註不會跟著匯出"],
+["批次編輯","一次幫很多張圖加標籤、改分類、改比例"],
+["換新版不影響舊場景","替換圖片會變成新版本，舊場景維持原樣，要更新再手動套用"],
+["內建素材與示範專案","第一次打開就有預設素材、角色，以及可直接展示的示範場景"]]},
+{id:"m2",n:"M2 畫布與角度",ok:1,intro:"在畫布上把家具擺進場景，並讓斜視角的家具對齊地板。",f:[
+["拖放家具","從左邊把素材拖到畫布，會先看到半透明預覽；按 Esc 取消"],
+["選取","點一下選一件，按住 Shift 多選，或拉一個框一次選一群"],
+["微調位置","方向鍵每次移 1 格像素，按住 Shift 移 10"],
+["複製貼上","可以貼到別的場景；也能原地複製一份"],
+["對齊與平均分布","多件家具一鍵靠左、置中、腳底對齊，或排成等距"],
+["縮放、旋轉、翻轉","拖控制點或在右邊輸入數字；翻轉時會提醒文字可能變反"],
+["切換家具方向","正面、背面、各斜角方向一鍵切換，家具腳踩的位置不會跑掉"],
+["鎖定與隱藏","鎖住就不會誤拖；隱藏的東西不會出現在匯出圖"],
+["網格與吸附","自由、正方格、斜 45°（等角）、自訂斜格；吸附可以開關"],
+["地板校準","在底圖地板點三個點，網格就會照著地板的斜度畫"],
+["角度檢查","量家具底邊跟地板差幾度，差超過 3° 會標黃提醒"],
+["參考人物","放一個可調身高的小人當比例尺，不會被匯出"],
+["圖層清單","一件物件一列，越上面越前面，拖一拖就能調前後"],
+["前後遮擋自動排","站得越前面（越下方）的家具自動畫在前面"],
+["復原與重做","最多回到 100 步前，每個場景各自記錄"],
+["自動存檔","改完自動存，畫面上方會顯示「已儲存」"],
+["多分頁保護","同一個場景在第二個分頁打開會變唯讀，避免互相覆蓋"],
+["快照","每 5 分鐘自動留一份備份，也可手動建立，能還原成新副本"],
+["尺規與工具列","上方與左邊有尺規，畫布上有浮動工具列"]]},
+{id:"m3",n:"M3 重用",ok:1,intro:"排好的東西可以存起來重複用，不必每次從頭擺。",f:[
+["組合與解散","把多件家具組成一組一起移動，隨時可以拆開"],
+["進入組合編輯","雙擊組合裡的某件家具，就能單獨調整它"],
+["預製組合","把「一桌四椅」這類組合存起來，任何專案、場景都能拖進來用"],
+["每次拖入都是獨立的","改其中一組不會影響其他組，也不會改到原本存的組合"],
+["場景模板","把整個場景存成模板，下次建新場景直接套用"],
+["複製場景","從兩人辦公室複製一份改成四人版，舊版不受影響"],
+["刪除保護","素材還在被使用時不能刪，會列出用在哪裡"]]},
+{id:"m4",n:"M4 V1 發行（匯出與備份）",ok:1,intro:"把做好的場景交出去，或備份起來換電腦繼續做。",f:[
+["匯出圖片","PNG 或 WebP，可選 0.5、1、2 倍大小與透明背景；不會帶到網格和選取框"],
+["匯出場景檔","只有擺放資料（JSON），不含圖片，會特別提醒"],
+["匯出遊戲資料包","擺放資料加上實際用到的圖片與授權清單，打包成 ZIP 給程式"],
+["專案備份","一個專案的所有場景與用到的素材，打成一個 ZIP"],
+["整個工作區備份","全部專案與全部素材，換電腦用"],
+["匯入備份","把 ZIP 匯回來，一律新增成副本，不會蓋掉現有資料"],
+["匯入安全檢查","壞掉、被竄改、夾帶程式碼的檔案會被拒絕，原資料不受影響"],
+["缺圖修復","打開單一場景檔時，找不到的圖會顯示紅色警告，可重新指定"],
+["空間使用量","顯示用了多少瀏覽器空間，並提醒定期備份"]]},
+{id:"m5",n:"M5 遊戲編輯",ok:1,intro:"告訴遊戲：哪裡能走、哪裡會撞、誰站在哪、走到哪會發生什麼事。",f:[
+["遊戲分頁","右邊切到「遊戲」，畫布上會顯示遊戲用的輔助線（不會被匯出）"],
+["可走區","畫出角色能走的地板範圍；沒畫就代表整張圖都能走"],
+["阻擋區","畫出牆壁、玻璃這類不能穿過的地方"],
+["家具碰撞","一鍵依家具底部產生碰撞範圍，也能手畫；跟著家具移動、縮放、轉向"],
+["碰撞存回素材","畫好的碰撞可以存回素材，下次放這件家具就自動有"],
+["出生點","設定主角一進場景站在哪、面朝哪"],
+["NPC","放置角色、選朝向，會和家具一起正確前後遮擋"],
+["互動點","在家具或 NPC 旁設定「主角要站的位置」和「多近才觸發」"],
+["事件","三種：開啟對話、洽談通告（廣告邀約）、切換場景；不能寫程式，避免出錯"],
+["傳送門","畫一塊區域，走進去或按互動鍵就換到另一個場景的指定位置"],
+["問題檢查","一鍵檢查門指錯地方、出生點被擋住、事件設錯等問題"],
+["定位與一鍵修復","點「定位」直接跳到問題位置；部分問題能一鍵修好"],
+["匯出前把關","匯出遊戲資料包前自動檢查，有錯誤就先擋下來"]]},
+{id:"m6",n:"M6 V2 發行（試玩）",ok:0,intro:"在工具裡直接試玩，並提供給遊戲程式串接的範例。（尚未開始）",f:[
+["試玩模式","按 F5 或工具列按鈕進入，用 WASD／方向鍵或點地板操控角色；Esc 回到編輯"],
+["自動找路","點遠處地板，角色自己繞過桌椅走過去，不會穿牆"],
+["走到才觸發","走到櫃檯前的站位才跳出對話或通告，只觸發一次"],
+["換房間","走進門切到下一個場景，不會在兩扇門之間來回彈跳"],
+["遊戲端範例頁","獨立頁面直接讀遊戲資料包，證明不靠編輯器也能跑"],
+["效能驗收","上千張素材、上百件家具時的流暢度實測"]]}];
+
+/* ===== 使用說明書 ===== */
+const G=[
+{id:"g-start",t:"0. 開始之前：先知道這三件事",h:`
+<ul>
+<li><b>它是一個網頁</b>：請用電腦版 Chrome 或 Edge 開啟，由工程師提供網址（通常是 <code>http://127.0.0.1:5173</code>）。</li>
+<li><b>資料存在你自己的瀏覽器裡</b>：不會上傳到網路。但也代表換電腦、換瀏覽器、清除瀏覽器資料時，東西會看不到。</li>
+<li><b>請養成備份習慣</b>：做完一段就到首頁按「工作區完整備份」，存一個 ZIP 檔。</li>
+</ul>
+<div class="tip w">網址一定要一模一樣。用 <code>localhost</code> 和 <code>127.0.0.1</code> 打開，會被瀏覽器當成兩個不同的地方，資料看起來就像不見了。</div>`},
+{id:"g-quick",t:"1. 五分鐘快速上手",h:`
+<ol>
+<li>打開首頁，按「建立示範專案」，會出現現代廣告公司和古代客棧兩個場景。</li>
+<li>點進「廣告公司大廳」場景，畫面中間是畫布，左邊是素材，右邊是設定。</li>
+<li>從左邊拖一張沙發到畫布上放開。</li>
+<li>點一下沙發，在右邊「方向」切換正面／背面，看它位置不會跑掉。</li>
+<li>按 <kbd>Ctrl</kbd>+<kbd>Z</kbd> 復原，再按 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> 重做。</li>
+<li>右上角按「匯出」→ 圖片，下載一張成品圖。</li>
+</ol>
+<div class="tip">不用按儲存：上方顯示「已儲存」就代表自動存好了。</div>`},
+{id:"g-screen",t:"2. 認識畫面",h:`
+<div class="scr"><table><thead><tr><th>位置</th><th>是什麼</th></tr></thead><tbody>
+<tr><td>頂部</td><td>專案／場景名稱、儲存狀態、復原重做、網格與吸附開關、「⋯」更多功能、匯出</td></tr>
+<tr><td>左邊</td><td>素材欄：搜尋、分類、素材卡片；最下面是「匯入」。另一個頁籤是預製組合</td></tr>
+<tr><td>中間</td><td>畫布：擺東西的地方，上方有浮動工具列（選取、平移、畫區域、校準、參考人物）</td></tr>
+<tr><td>右邊</td><td>屬性（選中的東西的位置、大小、方向）、圖層清單、遊戲設定</td></tr>
+<tr><td>底部</td><td>滑鼠位置、格子座標、選了幾件、縮放比例</td></tr>
+</tbody></table></div>
+<h3>其他頁面（上方導覽列）</h3>
+<ul><li><b>首頁</b>：專案、場景、備份。</li><li><b>素材庫</b>：整理所有圖片。</li><li><b>預製物件</b>：存好的組合。</li><li><b>出圖規格</b>：產生給美術或 AI 的出圖比例說明。</li></ul>`},
+{id:"g-import",t:"3. 匯入素材",h:`
+<ol>
+<li>到「素材庫」，按「匯入素材」，或直接把一堆圖片拖進頁面。</li>
+<li>在匯入視窗選分類、風格、標籤，以及<b>預設比例</b>。家具畫得比底圖大一倍，就選 0.5 倍。</li>
+<li>按開始，下方會逐張顯示：新增、合併成方向、重複、略過或錯誤。</li>
+</ol>
+<div class="tip"><b>小技巧：檔名決定方向。</b>同一件家具的不同方向圖，請取名為 <code>sofa_front.png</code>、<code>sofa_back.png</code>，會自動合成同一件。可用的結尾有 _front、_back、_left、_right、_ne、_se、_sw、_nw。</div>
+<h3>接受的檔案</h3>
+<p>PNG、JPEG、不會動的 WebP。單張最大 25 MB、邊長最多 8192 像素。</p>`},
+{id:"g-scene",t:"4. 建立場景與放底圖",h:`
+<ol>
+<li>在首頁的專案裡按「新增場景」，選「空白」最簡單。</li>
+<li>進入編輯器後，把底圖（空房間的圖）拖進畫布。</li>
+<li>跳出詢問時選「<b>設為背景</b>」。背景會鎖在最底層，場景大小也會自動配合底圖。</li>
+</ol>
+<div class="tip">不小心把底圖當成一般物件放了？點它一下，在右邊按「改為背景」就好。</div>`},
+{id:"g-place",t:"5. 擺放與調整家具",h:`
+<ul>
+<li><b>放進來</b>：從左邊拖到畫布，或在素材上雙擊放到畫面中央。</li>
+<li><b>移動</b>：直接拖；要細調用方向鍵。拖的時候按住 <kbd>Alt</kbd> 可以暫時不吸附格子。</li>
+<li><b>大小與角度</b>：拖四周的控制點，或在右邊輸入數字。</li>
+<li><b>換方向</b>：右邊「方向」點縮圖切換；灰掉的代表沒有那個方向的圖。</li>
+<li><b>對齊</b>：選多件後，右邊有靠左、置中、腳底對齊、平均分布。</li>
+<li><b>前後順序</b>：右邊「圖層」清單拖一拖，或按 <kbd>Ctrl</kbd>+<kbd>]</kbd>（往前）、<kbd>Ctrl</kbd>+<kbd>[</kbd>（往後）。</li>
+<li><b>鎖定／隱藏</b>：圖層清單每一列都有鎖頭和眼睛圖示。</li>
+<li><b>看畫面</b>：滾輪縮放，按住空白鍵拖曳可以移動畫面。</li>
+</ul>`},
+{id:"g-calib",t:"6. 讓家具對齊斜地板（校準）",h:`
+<p>斜視角的房間，地板格子是斜的。校準一次，之後家具都會照著地板斜度吸附。</p>
+<ol>
+<li>不要選任何東西，右邊會出現場景設定，按「開始點選 O/A/B」（或用工具列的校準按鈕）。</li>
+<li>在底圖地板上點一個磁磚交叉點，這是 <b>O</b>。</li>
+<li>沿著磁磚線往一邊數幾格後點一下，這是 <b>A</b>；再沿另一邊點 <b>B</b>。</li>
+<li>填入 OA、OB 各跨了幾格，按「套用網格」。</li>
+</ol>
+<div class="tip">想確認家具擺得正不正，按「量家具底邊」，偏差超過 3° 會變黃色。點錯了沒關係，無效的設定會被拒絕，原本的網格不會壞掉。</div>`},
+{id:"g-reuse",t:"7. 組合、預製與複製場景",h:`
+<ul>
+<li><b>組合</b>：選多件後按 <kbd>Ctrl</kbd>+<kbd>G</kbd>，就能一起移動；<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd> 拆開。雙擊組合裡的某件可單獨調整。</li>
+<li><b>存成預製組合</b>：選好一組（例如一桌四椅），按「存為預製物件」。之後在左邊「預製物件」頁籤拖進任何場景。</li>
+<li><b>複製場景</b>：首頁場景卡片選「複製」，改新的那份不會影響原本的。</li>
+<li><b>存成模板</b>：場景可存為模板，新增場景時選「從模板」。</li>
+</ul>`},
+{id:"g-game",t:"8. 設定遊戲：哪裡能走、誰能說話",h:`
+<p>右邊切到「<b>遊戲</b>」分頁，畫布會出現遊戲用的彩色輔助線（只在編輯時看得到）。</p>
+<h3>畫可走區／阻擋區／傳送門</h3>
+<ol>
+<li>選要畫的類型，再選「矩形」（按住拖一個框）或「多邊形」（一點一點點）。</li>
+<li>多邊形畫完：雙擊、按 <kbd>Enter</kbd>，或點回第一個點就完成。點錯按 <kbd>Backspace</kbd> 刪上一點，<kbd>Esc</kbd> 放棄。</li>
+<li>修改形狀：拖角落的點；按住 <kbd>Shift</kbd> 點邊可加點，按住 <kbd>Alt</kbd> 點角可刪點。</li>
+</ol>
+<h3>家具碰撞</h3>
+<p>選家具 → 「依底邊產生」，就會自動做出角色撞得到的範圍。按「存回素材」，以後放這件家具會自動帶著碰撞。</p>
+<h3>出生點與 NPC</h3>
+<p>選工具後在地板上點一下就放好。NPC 可以指定素材圖片和朝向。</p>
+<h3>互動與事件</h3>
+<ol>
+<li>選一件家具或 NPC，按「新增互動」。</li>
+<li>畫面上的黃點是主角要走到的位置，外圈是多近會觸發，都可以拖。</li>
+<li>選事件類型：開啟對話、洽談通告、切換場景，再填內容。</li>
+</ol>
+<h3>傳送門（換房間）</h3>
+<p>畫好區域後，選要去的場景和那邊的出生點，再選「走進去就換」或「按互動鍵才換」。</p>
+<div class="tip"><b>最後一定要按「執行檢查」。</b>它會列出門指錯、出生點被擋住等問題；按「定位」跳到問題處，有些可以按「修復」一鍵處理。</div>`},
+{id:"g-export",t:"9. 匯出成品",h:`
+<p>右上角按「匯出」，依用途選：</p>
+<div class="scr"><table><thead><tr><th>你要給誰</th><th>選這個</th><th>拿到什麼</th></tr></thead><tbody>
+<tr><td>簡報、看圖確認</td><td>圖片</td><td>一張 PNG／WebP，可選透明背景和 2 倍大小</td></tr>
+<tr><td>遊戲程式</td><td>遊戲資料包</td><td>ZIP：擺放資料＋用到的圖片＋授權清單</td></tr>
+<tr><td>只要擺放資料</td><td>場景 JSON</td><td>不含圖片，要另外給圖</td></tr>
+<tr><td>同事接手或自己備份</td><td>專案備份</td><td>可以繼續編輯的完整 ZIP</td></tr>
+</tbody></table></div>
+<div class="tip">匯出遊戲資料包前會自動檢查。有「錯誤」會先擋住並告訴你在哪；只有「警告」可以選擇仍要匯出。</div>`},
+{id:"g-backup",t:"10. 備份與換電腦",h:`
+<ul>
+<li><b>備份全部</b>：首頁按「工作區完整備份」，存下 ZIP。</li>
+<li><b>只備份一個專案</b>：首頁專案的「專案備份 ZIP」。</li>
+<li><b>還原／換電腦</b>：在新電腦打開工具，首頁按「匯入 ZIP 備份」選檔案即可。匯入一律新增成副本，不會蓋掉現有資料。</li>
+<li><b>救回舊版</b>：編輯器「⋯」→ 快照，選一個時間點還原成新副本。</li>
+</ul>
+<div class="tip w">瀏覽器的「清除網站資料」會刪掉所有內容，清除前務必先備份。</div>`}];
+
+const KEYS=[["Ctrl + Z","復原"],["Ctrl + Shift + Z（或 Ctrl + Y）","重做"],["Ctrl + C ／ Ctrl + V","複製／貼上（可貼到別的場景）"],["Ctrl + D","原地複製一份"],["Ctrl + G ／ Ctrl + Shift + G","組合／拆開"],["Ctrl + A","全選"],["Ctrl + S","立刻儲存（平常會自動存）"],["Delete","刪除"],["方向鍵 ／ Shift + 方向鍵","移動 1 ／ 10 像素"],["按住 Alt 拖曳","暫時不吸附格子"],["V ／ H","選取工具／移動畫面工具"],["Ctrl + ] ／ Ctrl + [","往前一層／往後一層（加 Shift 到最前／最後）"],["空白鍵 + 拖曳","移動畫面"],["滾輪","放大縮小"],["Ctrl + 0 ／ Ctrl + 1","整張看完／原尺寸"],["Esc","取消選取、取消正在做的動作"],["Enter（遊戲分頁）","完成正在畫的多邊形"]];
+const FAQ=[["我的東西不見了？","先確認網址和平常用的一模一樣（包含 127.0.0.1 或 localhost、後面的數字）。如果清過瀏覽器資料，只能用之前的備份 ZIP 匯回來。"],["家具放進來太大或太小？","到素材庫選那件素材，調整「基準比例」；或多選後用「批次基準比例」一次改。以後匯入可以先設預設比例。"],["家具方向按鈕是灰的？","代表這件家具沒有那個方向的圖。補上那個方向的圖片後就能用。"],["素材刪不掉？","它還被某些場景使用。素材詳細資料會列出用在哪，可以先換掉或改用「封存」。"],["物件出現紅色「缺圖」？","代表找不到原圖。選取它，在右邊屬性最下方按「重新連結素材」，挑一張替換。"],["可以在工具裡讓角色走走看嗎？","目前還不行，這是 M6 下一階段的功能。現在可以先把可走區、NPC、門都設好，並用檢查功能確認沒有錯誤。"],["畫面上方顯示「唯讀」？","同一個場景在另一個分頁開著。關掉另一個分頁，或按「另存副本」在副本上編輯。"]];
+
+/* ===== 輸出 ===== */
+const done=MS.filter(m=>m.ok).reduce((a,m)=>a+m.f.length,0),total=MS.reduce((a,m)=>a+m.f.length,0);
+const K=[["階段完成","5 / 6","剩 M6 試玩",5/6,"83%"],["功能項目",`${done} / ${total}`,`${total-done} 項待開發`,done/total,Math.round(done/total*100)+"%"],["產品頁面","5 頁","首頁到編輯器"],["自動化測試","82 個","單元 73・流程 9"],["示範場景","3 個","現代・古代・入門"],["說明書章節",`${G.length+2} 章`,"白話操作步驟"]];
+$('kpi').innerHTML=K.map(k=>`<div class="card kpi">${k[3]!=null?ring(k[3],k[4]):''}<div><div class="t">${k[0]}</div><div class="v">${k[1]}</div><div class="s">${k[2]}</div></div></div>`).join('');
+
+$('msb').innerHTML=MS.map(m=>`<div class="hb"><span>${m.n.split(' ').slice(0,2).join(' ')}</span><div class="tr">${m.ok?'<span style="width:100%"></span>':''}</div><b style="color:${m.ok?'var(--teal)':'var(--warn)'}">${m.f.length} 項・${m.ok?'完成':'待做'}</b></div>`).join('');
+
+$('toc-m').innerHTML=MS.map(m=>`<a href="#${m.id}" class="tab">${m.n.split('（')[0]}<em>${m.ok?'完成':'未開始'}</em></a>`).join('');
+$('toc-g').innerHTML=G.map(g=>`<a href="#${g.id}">${g.t}</a>`).join('')+'<a href="#g-keys">快捷鍵一覽</a><a href="#g-faq">常見問題</a>';
+
+$('mods').innerHTML=MS.map(m=>`<section class="card page" id="${m.id}"><div class="mhead"><h2>${m.n}</h2><span class="st ${m.ok?'ok':'no'}">${m.ok?'已完成':'尚未開始'}・${m.f.length} 項</span></div><p class="mintro">${m.intro}</p><div class="feats">${m.f.map((f,i)=>`<div id="${m.id}-${i}"><b>${f[0]}</b><span>${f[1]}</span></div>`).join('')}</div></section>`).join('');
+
+$('guide').innerHTML=G.map(g=>`<section class="card page" id="${g.id}"><h2>${g.t}</h2>${g.h}</section>`).join('');
+$('keys').innerHTML=KEYS.map(k=>`<tr><td><b>${k[0]}</b></td><td>${k[1]}</td></tr>`).join('');
+$('faq').innerHTML=FAQ.map(q=>`<h3>${q[0]}</h3><p>${q[1]}</p>`).join('');
+/* ===== 分頁 ===== */
+const pages=[...document.querySelectorAll('.page')];
+const ttl=x=>x.id==='overview'?'總覽儀表板':(x.querySelector('h2')?.firstChild?.textContent||'').trim();
+pages.forEach((p,i)=>{const pv=pages[i-1],nx=pages[i+1];
+  p.insertAdjacentHTML('beforeend',`<div class="pnav">${pv?`<a href="#${pv.id}">← ${ttl(pv)}</a>`:'<span></span>'}${nx?`<a href="#${nx.id}">${ttl(nx)} →</a>`:''}</div>`)});
+const show=()=>{const id=location.hash.slice(1);const cur=pages.find(p=>p.id===id)||pages[0];
+  pages.forEach(p=>p.classList.toggle('show',p===cur));
+  document.querySelectorAll('.side a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur.id));
+  scrollTo(0,0)};
+addEventListener('hashchange',show);show();
+}
+</script>
+</body>
+</html>
