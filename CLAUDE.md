@@ -7,7 +7,7 @@
    - 金鑰在 `.env.local`（見 `.env.example`）。OpenAI 直接輸出透明背景；Grok 不支援透明，會要求純白底。
    - 畫風統一由 `scripts/ai/generate.mjs` 的 `STYLE` 控制。要畫風、比例一致時加 `--ref assets/reference/比例對照.png`。
 2. 挑圖後處理：`npm run ai:process -- inbox/<檔案> --folder furniture|backgrounds|characters --name <英文檔名>`
-   - 角色一律像素風：加 `--pixel 64`（縮成 64 格高、減色，不加外框，輸出 256px 高，baseScale 0.5）。右側用左側左右翻轉。
+   - 角色不要再像素化或降解析度（會糊）：保持原解析度，只等比縮成站立 256px 高（baseScale 0.5）。右側用左側左右翻轉。
    - 不透明圖自動從邊緣去白底；清 alpha < 16 的雜點並裁邊；場景圖放大成 1920×1080 不裁邊。
    - 輸出 `public/default-assets/<folder>/<name>.png`，原圖搬到 `assets/`。
 3. 登記：在 `src/demo/defaultAssets.js` 的 `DEFAULT_ASSETS` 加一筆（中文名稱、分類、baseScale、tags）。
@@ -27,10 +27,10 @@
 
 ## 人物規格（動作 × 方向）
 
-- 畫風：參考 `assets/sprites/office_worker_sheet.png`（上班族）：Q 版像素風、約 2.5 頭身、深色細描邊。輸出 256px 高（站立），baseScale 0.5。
+- 畫風：參考 `assets/sprites/office_worker_sheet.png`（上班族）：Q 版像素風、約 2.5 頭身、深色細描邊，清晰度比照 `char04_front.png`。輸出 256px 高（站立，平滑等比縮放），baseScale 0.5。
 - 方向：只產 SE（斜前）與 NE（斜後）；SW、NW 用左右翻轉。
 - 動作與檔名：`<角色>_<動作>_<方向>.png`，站立省略動作（`<角色>_SE.png`）。匯入時自動合併成一個素材，編輯器屬性面板可切換「動作」與「方向」。
   - 所有角色：stand 站立、walk1／walk2 走路、sit 坐著（以上 SE＋NE）；type 打字、drink 喝咖啡、doze 打瞌睡（只產 SE）。
   - 店員另加：tray 端盤子（SE＋NE）、work 吧台工作（SE）。
-- 同一角色的動作，以該角色的 SE 站立圖當 `--ref` 產，保持長相一致；同一角色的所有動作用同一縮放比例（站立 = 64 格高），坐姿自然較矮。
+- 同一角色的動作，以該角色的 SE 站立圖當 `--ref` 產，保持長相一致；同一角色的所有動作用同一縮放比例（站立 = 256px 高），坐姿自然較矮。
 - 咖啡廳角色：店員（咖啡師、收銀員、服務生、老闆）；客人（上班族 ✅、大學生、情侶 ×2、老奶奶、外送員）。

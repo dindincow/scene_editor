@@ -1,6 +1,7 @@
 // 內建預設素材：檔案放在 public/default-assets/{backgrounds,furniture,characters}/，首次開啟時走真實匯入流程加入素材庫（圖片不離開本機）
 import { importFiles, getAsset, saveAsset, listAssets, updateVariantGeometry, deleteAsset, setArchived, processFile, addVariantFromFile } from '../storage/assetRepo.js'
 import { db, getSetting, setSetting } from '../storage/db.js'
+import { parseDirectionName } from '../io/imageProbe.js'
 
 export const DEFAULT_ASSETS = [
   { file: 'adagency_empty.png', name: '廣告公司空辦公室', category: '場景圖', style: '現代', baseScale: 1, autoTrim: false, tags: ['底圖', '辦公室'] },
@@ -103,8 +104,12 @@ async function removeCafeAssets() {
 }
 // 內建素材換新圖：已匯入的素材不會因改檔而更新，這裡一次性把指定方向換成新檔，
 // 保留原本的 baseScale，並把場景裡已擺放的該素材升級到新版本（換圖後位置、大小不變）
-const REFRESH_IMAGES = [{ key: 'refreshChar01Pixel', base: 'char01', files: ['char01_front.png', 'char01_back.png', 'char01_left.png', 'char01_right.png'] }]
-const dirOf = (file) => file.replace(/\.[^.]+$/, '').split('_').pop()
+// 每次換圖用新的 key；舊 key（refreshChar01Pixel）換成的是模糊的像素化版，這裡再換回清晰版
+const REFRESH_IMAGES = [
+  { key: 'refreshChar01Sharp', base: 'char01', files: ['char01_front.png', 'char01_back.png', 'char01_left.png', 'char01_right.png'] },
+  { key: 'refreshOfficeWorkerSharp', base: 'office_worker', files: ['office_worker_SE.png', 'office_worker_SW.png', 'office_worker_walk1_SE.png', 'office_worker_walk1_SW.png', 'office_worker_walk2_SE.png', 'office_worker_walk2_SW.png', 'office_worker_sit_SE.png', 'office_worker_sit_SW.png', 'office_worker_type_SE.png', 'office_worker_type_SW.png', 'office_worker_drink_SE.png', 'office_worker_drink_SW.png', 'office_worker_doze_SE.png', 'office_worker_doze_SW.png'] }
+]
+const dirOf = (file) => parseDirectionName(file).direction // char01_front → front；office_worker_sit_SE → sit:SE
 async function refreshImages() {
   for (const fx of REFRESH_IMAGES) {
     if (await getSetting(fx.key, false)) continue
@@ -121,7 +126,8 @@ async function refreshImages() {
         const p = await processFile(file, { autoTrim: def.autoTrim })
         if (old?.hash === p.hash) continue
         await addVariantFromFile(asset.id, dir, file, { autoTrim: def.autoTrim })
-        const baseScale = old?.baseScale ?? def.baseScale
+        // 保留使用者調過的比例；1 視為「未設定」（替換原圖時預設會變 1），改用內建比例
+        const baseScale = old?.baseScale && old.baseScale !== 1 ? old.baseScale : def.baseScale
         const now = await getAsset(asset.id)
         if (now.variants[dir].baseScale !== baseScale) await updateVariantGeometry(asset.id, dir, { baseScale })
         changed = true

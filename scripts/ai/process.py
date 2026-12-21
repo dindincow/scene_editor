@@ -52,35 +52,12 @@ def clean_and_crop(im, pad=2):
     return im.crop((max(0, x0 - pad), max(0, y0 - pad), min(im.width, x1 + pad), min(im.height, y1 + pad)))
 
 
-OUTLINE_COLOR = (60, 35, 25)
-
-
-def pixelize(im, height=64, colors=48, outline=False, color=OUTLINE_COLOR):
-    """角色像素風：縮到 height 像素高、減色（outline=True 才加 1 格外框），再用最近鄰放大回 256px 高。"""
-    from PIL import ImageFilter
-    w = max(1, round(im.width * height / im.height))
-    sm = im.convert('RGBA').resize((w, height), Image.BOX)
-    a = sm.getchannel('A').point(lambda v: 255 if v > 110 else 0)
-    sm = sm.convert('RGB').quantize(colors, method=Image.MEDIANCUT, dither=Image.NONE).convert('RGBA')
-    sm.putalpha(a)
-    if outline:
-        big = Image.new('RGBA', (w + 2, height + 2))
-        big.paste(sm, (1, 1))
-        ring = Image.new('RGBA', big.size, color + (0,))
-        ring.putalpha(big.getchannel('A').filter(ImageFilter.MaxFilter(3)))
-        ring.alpha_composite(big)
-        sm = ring
-    k = 256 / height
-    return sm.resize((round(sm.width * k), round(sm.height * k)), Image.NEAREST)
-
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('src')
     ap.add_argument('--folder', required=True, choices=sorted(FOLDERS))
     ap.add_argument('--name', required=True, help='英文檔名（不含 .png），不可用 cafe_ 開頭')
     ap.add_argument('--tolerance', type=int, default=24, help='去白底的容許值（0–80）')
-    ap.add_argument('--pixel', type=int, default=0, help='角色像素風：像素格高度（建議 64）；0 = 不轉')
     args = ap.parse_args()
 
     if args.name.startswith('cafe_') or args.name.startswith('cafe/'):
@@ -99,8 +76,6 @@ def main():
         if opaque:
             im = remove_white_background(im, args.tolerance)
         result = clean_and_crop(im)
-        if args.pixel:
-            result = pixelize(result, args.pixel)
 
     os.makedirs(out_dir, exist_ok=True)
     result.save(out, optimize=True)
