@@ -1,4 +1,4 @@
-// 內建預設素材：檔案放在 public/default-assets/，首次開啟時走真實匯入流程加入素材庫（圖片不離開本機）
+// 內建預設素材：檔案放在 public/default-assets/{backgrounds,furniture,characters}/，首次開啟時走真實匯入流程加入素材庫（圖片不離開本機）
 import { importFiles, getAsset, saveAsset, listAssets, updateVariantGeometry, deleteAsset, setArchived } from '../storage/assetRepo.js'
 import { getSetting, setSetting } from '../storage/db.js'
 
@@ -48,8 +48,16 @@ const FILES_KEY = 'defaultAssetsSeededFiles'
 const FIRST_BATCH = ['adagency_empty.png', 'reception_marble_fixed.png', 'sofa3_front.png', 'armchair_front.png']
 let running = null
 
-async function fetchFile(name) {
-  const res = await fetch(`${import.meta.env.BASE_URL}default-assets/${name}`)
+// 檔案依分類放在子資料夾；清單仍只記檔名，已匯入紀錄、別名、入門場景的查找都不受資料夾影響
+export function defaultAssetFolder(def) {
+  if (def.category === '場景圖') return 'backgrounds'
+  if (def.category.startsWith('角色/')) return 'characters'
+  return 'furniture'
+}
+
+async function fetchFile(def) {
+  const name = def.file
+  const res = await fetch(`${import.meta.env.BASE_URL}default-assets/${defaultAssetFolder(def)}/${name}`)
   if (!res.ok) throw new Error(`讀取預設素材 ${name} 失敗`)
   const blob = await res.blob()
   return new File([blob], name, { type: blob.type || 'image/png' })
@@ -125,7 +133,7 @@ export function ensureDefaultAssets({ force = false } = {}) {
     }
     for (const def of todo) {
       try {
-        const file = await fetchFile(def.file)
+        const file = await fetchFile(def)
         const [r] = await importFiles([file], { category: def.category, style: def.style, setName: def.setName || '預設素材', tags: ['預設', ...def.tags], autoTrim: def.autoTrim, mergeDirections: def.mergeDirections ?? true, baseScale: def.baseScale })
         if (!r?.assetId) {
           summary.errors.push(`${def.file}：${r?.message || '匯入失敗'}`)
