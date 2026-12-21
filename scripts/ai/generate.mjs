@@ -122,8 +122,9 @@ async function main() {
   fs.mkdirSync(INBOX, { recursive: true })
   const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)
   images.forEach((buf, i) => {
-    // 檔名帶 provider：process.py 依此決定是否去白底
-    const file = path.join(INBOX, `${args.name}__${args.provider}_${stamp}${images.length > 1 ? `_${i + 1}` : ''}.png`)
+    // 依實際內容決定副檔名（Grok 會回傳 JPEG）
+    const ext = buf[0] === 0xff && buf[1] === 0xd8 ? 'jpg' : buf.slice(0, 4).toString() === 'RIFF' ? 'webp' : 'png'
+    const file = path.join(INBOX, `${args.name}__${args.provider}_${stamp}${images.length > 1 ? `_${i + 1}` : ''}.${ext}`)
     fs.writeFileSync(file, buf)
     console.log('已存：', path.relative(ROOT, file))
   })
