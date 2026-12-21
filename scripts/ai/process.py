@@ -69,12 +69,32 @@ def add_outline(im, width, color=OUTLINE_COLOR):
     return out
 
 
+def pixelize(im, height=64, colors=48, outline=True, color=OUTLINE_COLOR):
+    """角色像素風：縮到 height 像素高、減色、加 1 格深咖啡色外框，再用最近鄰放大回 256px 高。"""
+    from PIL import ImageFilter
+    w = max(1, round(im.width * height / im.height))
+    sm = im.convert('RGBA').resize((w, height), Image.BOX)
+    a = sm.getchannel('A').point(lambda v: 255 if v > 110 else 0)
+    sm = sm.convert('RGB').quantize(colors, method=Image.MEDIANCUT, dither=Image.NONE).convert('RGBA')
+    sm.putalpha(a)
+    if outline:
+        big = Image.new('RGBA', (w + 2, height + 2))
+        big.paste(sm, (1, 1))
+        ring = Image.new('RGBA', big.size, color + (0,))
+        ring.putalpha(big.getchannel('A').filter(ImageFilter.MaxFilter(3)))
+        ring.alpha_composite(big)
+        sm = ring
+    k = 256 / height
+    return sm.resize((round(sm.width * k), round(sm.height * k)), Image.NEAREST)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('src')
     ap.add_argument('--folder', required=True, choices=sorted(FOLDERS))
     ap.add_argument('--name', required=True, help='英文檔名（不含 .png），不可用 cafe_ 開頭')
     ap.add_argument('--tolerance', type=int, default=24, help='去白底的容許值（0–80）')
+    ap.add_argument('--pixel', type=int, default=0, help='角色像素風：像素格高度（建議 64，含 1 格外框）；0 = 不轉')
     ap.add_argument('--outline', type=int, default=0, help='角色外框粗細（以 256px 高為準，建議 5；0 = 不加）')
     args = ap.parse_args()
 
@@ -94,7 +114,9 @@ def main():
         if opaque:
             im = remove_white_background(im, args.tolerance)
         result = clean_and_crop(im)
-        if args.outline:
+        if args.pixel:
+            result = pixelize(result, args.pixel)
+        elif args.outline:
             result = add_outline(result, args.outline)
 
     os.makedirs(out_dir, exist_ok=True)
