@@ -129,6 +129,8 @@ async function removeCafeAssets() {
 // 每次換圖用新的 key；舊 key（refreshChar01Pixel）換成的是模糊的像素化版，這裡再換回清晰版
 const REFRESH_IMAGES = [
   { key: 'refreshChar01Sharp', base: 'char01', files: ['char01_front.png', 'char01_back.png', 'char01_left.png', 'char01_right.png'] },
+  // 走路 2 最初與站立圖相同而被去重略過，補進來
+  { key: 'refreshAdBossWalk2', base: 'ad_boss', files: ['ad_boss_walk2_SE.png', 'ad_boss_walk2_SW.png', 'ad_boss_walk2_NE.png', 'ad_boss_walk2_NW.png'] },
   { key: 'refreshOfficeWorkerSharp', base: 'office_worker', files: ['office_worker_SE.png', 'office_worker_SW.png', 'office_worker_walk1_SE.png', 'office_worker_walk1_SW.png', 'office_worker_walk2_SE.png', 'office_worker_walk2_SW.png', 'office_worker_sit_SE.png', 'office_worker_sit_SW.png', 'office_worker_type_SE.png', 'office_worker_type_SW.png', 'office_worker_drink_SE.png', 'office_worker_drink_SW.png', 'office_worker_doze_SE.png', 'office_worker_doze_SW.png'] }
 ]
 const dirOf = (file) => parseDirectionName(file).direction // char01_front → front；office_worker_sit_SE → sit:SE
