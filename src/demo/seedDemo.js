@@ -287,8 +287,8 @@ async function buildDemoFiles() {
 }
 
 const CATEGORY = {
-  office_room: '共用/參考底圖',
-  inn_room: '共用/參考底圖',
+  office_room: '場景圖',
+  inn_room: '場景圖',
   counter: '都市/家具',
   desk: '都市/家具',
   chair: '都市/家具',

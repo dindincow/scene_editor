@@ -36,7 +36,7 @@ test('真實素材：匯入家具與底圖，拖放拼出廣告公司室內場�
 
   // 匯入底圖（不裁邊）
   await page.getByTestId('open-import').click()
-  await page.locator('.opts select').first().selectOption('共用/參考底圖')
+  await page.locator('.opts select').first().selectOption('場景圖')
   await page.getByText('自動裁去透明邊').click()
   await page.getByTestId('import-input').setInputFiles(scenes)
   await page.getByTestId('start-import').click()

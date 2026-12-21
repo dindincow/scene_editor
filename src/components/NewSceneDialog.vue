@@ -59,7 +59,7 @@ async function importBg(e) {
   e.target.value = ''
   if (!files.length) return
   busy.value = true
-  const res = await importFiles(files, { category: '共用/參考底圖', autoTrim: false, mergeDirections: false })
+  const res = await importFiles(files, { category: '場景圖', autoTrim: false, mergeDirections: false })
   busy.value = false
   await assets.load()
   const first = res.find((r) => r.assetId)
