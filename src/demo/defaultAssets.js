@@ -17,6 +17,12 @@ export const DEFAULT_ASSETS = [
   { file: 'coffee_stool.png', name: '高腳凳', category: '都市/家具', style: '現代', baseScale: 1.148, autoTrim: true, tags: ['椅子', '咖啡廳'] },
   { file: 'coffee_espresso.png', name: '咖啡機', category: '都市/設備', style: '現代', baseScale: 0.163, autoTrim: true, tags: ['咖啡機', '咖啡廳'] },
   { file: 'coffee_window_bar.png', name: '窗邊長吧台', category: '都市/家具', style: '現代', baseScale: 0.3, autoTrim: true, tags: ['吧台', '桌子', '咖啡廳'] },
+  // 舞台大廳（原圖 1671×941 放大成 1920×1080）
+  { file: 'stage_hall_1080.png', name: '舞台大廳', category: '場景圖', style: '現代', baseScale: 1, autoTrim: false, tags: ['底圖', '舞台', '大廳'] },
+  { file: 'coffee_wall_shelf.png', name: '牆面層架', category: '都市/家具', style: '現代', baseScale: 0.346, autoTrim: true, tags: ['層架', '咖啡廳'] },
+  { file: 'coffee_grinder.png', name: '磨豆機', category: '都市/設備', style: '現代', baseScale: 1.148, autoTrim: true, tags: ['咖啡廳'] },
+  { file: 'coffee_window_bar2.png', name: '窗邊長吧台 2', category: '都市/家具', style: '現代', baseScale: 1.148, autoTrim: true, tags: ['吧台', '桌子', '咖啡廳'] },
+  { file: 'coffee_register.png', name: '收銀機', category: '都市/設備', style: '現代', baseScale: 1.148, autoTrim: true, tags: ['收銀', '咖啡廳'] },
   { file: 'reception_marble_fixed.png', name: '大理石接待櫃檯', category: '都市/家具', style: '現代', baseScale: 0.33, autoTrim: true, tags: ['櫃檯', '接待'] },
   { file: 'sofa3_front.png', name: '三人沙發', category: '都市/家具', style: '現代', baseScale: 0.4, autoTrim: true, tags: ['沙發'] },
   { file: 'armchair_front.png', name: '單人扶手椅', category: '都市/家具', style: '現代', baseScale: 0.5, autoTrim: true, tags: ['椅子', '沙發'] },
