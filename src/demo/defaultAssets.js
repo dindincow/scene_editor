@@ -4,6 +4,8 @@ import { getSetting, setSetting } from '../storage/db.js'
 
 export const DEFAULT_ASSETS = [
   { file: 'adagency_empty.png', name: '廣告公司空辦公室', category: '場景圖', style: '現代', baseScale: 1, autoTrim: false, tags: ['底圖', '辦公室'] },
+  // 咖啡廳空房（原圖 1672×941 等比放大成統一規格 1920×1080）。檔名不可用 cafe_ 開頭，舊咖啡廳素材的清除程序會刪掉 cafe_* 素材
+  { file: 'coffee_shop_1080.png', name: '咖啡廳', category: '場景圖', style: '現代', baseScale: 1, autoTrim: false, tags: ['底圖', '咖啡廳'] },
   { file: 'reception_marble_fixed.png', name: '大理石接待櫃檯', category: '都市/家具', style: '現代', baseScale: 0.33, autoTrim: true, tags: ['櫃檯', '接待'] },
   { file: 'sofa3_front.png', name: '三人沙發', category: '都市/家具', style: '現代', baseScale: 0.4, autoTrim: true, tags: ['沙發'] },
   { file: 'armchair_front.png', name: '單人扶手椅', category: '都市/家具', style: '現代', baseScale: 0.5, autoTrim: true, tags: ['椅子', '沙發'] },

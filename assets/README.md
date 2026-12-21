@@ -5,6 +5,7 @@
 | 資料夾 | 內容 |
 |---|---|
 | `sprites/` | 角色 6×2 動作表（1344×560）。`boss.png`＝主角，`char01–05.png`＝NPC；`public/default-assets/*_front/_back.png` 由這些裁出。`hua.png` 尚未加入預設素材。 |
+| `backgrounds/` | `coffee_shop_original.png`：咖啡廳空房原圖 1672×941，`public/default-assets/coffee_shop_1080.png` 由此放大。 |
 | `reference/` | `比例對照.png`：角色與家具在底圖上的比例對照截圖。 |
 
 原本根目錄的 `char06.png`（與 `boss.png` 相同）及 4 張與 `public/default-assets/` 完全相同的檔案已刪除。

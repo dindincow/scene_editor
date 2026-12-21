@@ -218,11 +218,11 @@ test('M4／A10／A15：專案 ZIP 匯出，在全新瀏覽器設定檔匯入後�
     return { projects: await count('projects'), assets: await count('assets') }
   })
   // 預設素材在背景依序匯入，等數量穩定
-  await expect.poll(async () => (await countAll()).assets, { timeout: 30_000 }).toBe(13 + 10)
+  await expect.poll(async () => (await countAll()).assets, { timeout: 30_000 }).toBe(13 + 11)
   const counts = await countAll()
   expect(counts.projects).toBe(2)
-  // 示範場景實際引用 13 項素材（18 張圖，其中 4 組合併為雙向）＋ 全新設定檔首次開啟時的 10 項內建預設素材（含主角與 5 位 NPC）
-  expect(counts.assets).toBe(13 + 10)
+  // 示範場景實際引用 13 項素材（18 張圖，其中 4 組合併為雙向）＋ 全新設定檔首次開啟時的 11 項內建預設素材（含咖啡廳底圖、主角與 5 位 NPC）
+  expect(counts.assets).toBe(13 + 11)
   expect(errors).toEqual([])
   await fresh.close()
 })
