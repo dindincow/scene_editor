@@ -55,22 +55,8 @@ def clean_and_crop(im, pad=2):
 OUTLINE_COLOR = (60, 35, 25)
 
 
-def add_outline(im, width, color=OUTLINE_COLOR):
-    """外圍加一圈深咖啡色外框。width 以「高 256px 的角色圖」為準，依圖高等比換算。"""
-    from PIL import ImageFilter
-    w = max(1, round(width * im.height / 256))
-    pad = w + 1
-    big = Image.new('RGBA', (im.width + 2 * pad, im.height + 2 * pad))
-    big.paste(im, (pad, pad))
-    a = big.getchannel('A').point(lambda v: 255 if v > 100 else 0).filter(ImageFilter.MaxFilter(2 * w + 1))
-    out = Image.new('RGBA', big.size, color + (0,))
-    out.putalpha(a)
-    out.alpha_composite(big)
-    return out
-
-
-def pixelize(im, height=64, colors=48, outline=True, color=OUTLINE_COLOR):
-    """角色像素風：縮到 height 像素高、減色、加 1 格深咖啡色外框，再用最近鄰放大回 256px 高。"""
+def pixelize(im, height=64, colors=48, outline=False, color=OUTLINE_COLOR):
+    """角色像素風：縮到 height 像素高、減色（outline=True 才加 1 格外框），再用最近鄰放大回 256px 高。"""
     from PIL import ImageFilter
     w = max(1, round(im.width * height / im.height))
     sm = im.convert('RGBA').resize((w, height), Image.BOX)
@@ -94,8 +80,7 @@ def main():
     ap.add_argument('--folder', required=True, choices=sorted(FOLDERS))
     ap.add_argument('--name', required=True, help='英文檔名（不含 .png），不可用 cafe_ 開頭')
     ap.add_argument('--tolerance', type=int, default=24, help='去白底的容許值（0–80）')
-    ap.add_argument('--pixel', type=int, default=0, help='角色像素風：像素格高度（建議 64，含 1 格外框）；0 = 不轉')
-    ap.add_argument('--outline', type=int, default=0, help='角色外框粗細（以 256px 高為準，建議 5；0 = 不加）')
+    ap.add_argument('--pixel', type=int, default=0, help='角色像素風：像素格高度（建議 64）；0 = 不轉')
     args = ap.parse_args()
 
     if args.name.startswith('cafe_') or args.name.startswith('cafe/'):
@@ -116,8 +101,6 @@ def main():
         result = clean_and_crop(im)
         if args.pixel:
             result = pixelize(result, args.pixel)
-        elif args.outline:
-            result = add_outline(result, args.outline)
 
     os.makedirs(out_dir, exist_ok=True)
     result.save(out, optimize=True)
