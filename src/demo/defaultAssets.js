@@ -11,6 +11,12 @@ export const DEFAULT_ASSETS = [
   { file: 'coffee_square_table.png', name: '咖啡廳方桌', category: '都市/家具', style: '現代', baseScale: 0.3, autoTrim: true, tags: ['桌子', '咖啡廳'] },
   { file: 'coffee_sofa.png', name: '咖啡廳沙發', category: '都市/家具', style: '現代', baseScale: 0.345, autoTrim: true, tags: ['沙發', '咖啡廳'] },
   { file: 'coffee_long_table.png', name: '咖啡廳長桌', category: '都市/家具', style: '現代', baseScale: 0.25, autoTrim: true, tags: ['桌子', '咖啡廳'] },
+  // 小尺寸三件與舊咖啡廳原圖（1672×941）同比例，× 1920/1672；咖啡機、窗邊吧台依舊原圖同類物件換算
+  { file: 'coffee_counter.png', name: '咖啡廳 L 型吧台', category: '都市/家具', style: '現代', baseScale: 1.148, autoTrim: true, tags: ['吧台', '櫃檯', '咖啡廳'] },
+  { file: 'coffee_cake_display.png', name: '蛋糕櫃', category: '都市/設備', style: '現代', baseScale: 1.148, autoTrim: true, tags: ['蛋糕', '展示櫃', '咖啡廳'] },
+  { file: 'coffee_stool.png', name: '高腳凳', category: '都市/家具', style: '現代', baseScale: 1.148, autoTrim: true, tags: ['椅子', '咖啡廳'] },
+  { file: 'coffee_espresso.png', name: '咖啡機', category: '都市/設備', style: '現代', baseScale: 0.163, autoTrim: true, tags: ['咖啡機', '咖啡廳'] },
+  { file: 'coffee_window_bar.png', name: '窗邊長吧台', category: '都市/家具', style: '現代', baseScale: 0.3, autoTrim: true, tags: ['吧台', '桌子', '咖啡廳'] },
   { file: 'reception_marble_fixed.png', name: '大理石接待櫃檯', category: '都市/家具', style: '現代', baseScale: 0.33, autoTrim: true, tags: ['櫃檯', '接待'] },
   { file: 'sofa3_front.png', name: '三人沙發', category: '都市/家具', style: '現代', baseScale: 0.4, autoTrim: true, tags: ['沙發'] },
   { file: 'armchair_front.png', name: '單人扶手椅', category: '都市/家具', style: '現代', baseScale: 0.5, autoTrim: true, tags: ['椅子', '沙發'] },
