@@ -40,6 +40,8 @@ export class SceneRenderer {
     this.resolve = opts.resolve
     this.cb = opts.callbacks || {}
     this.doc = null
+    this.awaitingImages = new Set()
+    this.renderQueued = false
     this.view = { zoom: 1, pan: { x: 0, y: 0 } }
     this.selection = []
     this.nodes = new Map()
@@ -176,6 +178,15 @@ export class SceneRenderer {
     this.overlay.batchDraw()
   }
 
+  scheduleRender() {
+    if (this.renderQueued) return
+    this.renderQueued = true
+    requestAnimationFrame(() => {
+      this.renderQueued = false
+      if (this.doc) this.render(this.doc)
+    })
+  }
+
   updateNode(node, obj) {
     if (obj.isNpc && !obj.assetId) {
       applyImageNode(node, obj, { variant: NPC_VARIANT }, npcPlaceholder())
@@ -187,7 +198,14 @@ export class SceneRenderer {
       image = getLoadedImage(info.hash)
       if (!image && !isFailed(info.hash)) {
         info.loading = true
-        loadImage(info.hash).then(() => this.doc && this.render(this.doc))
+        // 每個 hash 只掛一次回呼，載完後合併成下一格重畫一次；否則每次重畫都會再掛回呼，物件多時呈指數爆量而卡死
+        if (!this.awaitingImages.has(info.hash)) {
+          this.awaitingImages.add(info.hash)
+          loadImage(info.hash).finally(() => {
+            this.awaitingImages.delete(info.hash)
+            this.scheduleRender()
+          })
+        }
       } else if (!image) info.missing = true
     }
     applyImageNode(node, obj, info, image)
