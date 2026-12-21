@@ -15,8 +15,8 @@ export const DIRECTION_LABELS = {
 }
 
 // 動作：方向圖的 key 為「方向」（站立）或「動作:方向」，例如 sit:SE
-export const ACTIONS = ['stand', 'walk1', 'walk2', 'sit', 'type', 'drink', 'doze', 'tray', 'work']
-export const ACTION_LABELS = { stand: '站立', walk1: '走路 1', walk2: '走路 2', sit: '坐著', type: '打字', drink: '喝咖啡', doze: '打瞌睡', tray: '端盤子', work: '吧台工作' }
+export const ACTIONS = ['stand', 'walk1', 'walk2', 'sit', 'type', 'drink', 'doze', 'phone', 'arms', 'tray', 'work']
+export const ACTION_LABELS = { stand: '站立', walk1: '走路 1', walk2: '走路 2', sit: '坐著', type: '打字', drink: '喝咖啡', doze: '打瞌睡', phone: '講手機', arms: '抱胸', tray: '端盤子', work: '吧台工作' }
 export function splitVariant(key = '') {
   const i = key.indexOf(':')
   return i < 0 ? { action: 'stand', dir: key } : { action: key.slice(0, i), dir: key.slice(i + 1) }
