@@ -3,7 +3,7 @@ import { ref, watch, computed, onBeforeUnmount } from 'vue'
 import * as repo from '../storage/assetRepo.js'
 import { useAssetStore } from '../stores/assets.js'
 import { useUiStore } from '../stores/ui.js'
-import { DIRECTIONS, DIRECTION_LABELS } from '../core/transform.js'
+import { DIRECTIONS, DIRECTION_LABELS, ACTIONS, ACTION_LABELS, joinVariant, variantLabel } from '../core/transform.js'
 import { LICENSE_VALUES } from '../core/categories.js'
 import { decodeBlob, alphaBounds } from '../io/imageTools.js'
 import { deepClone } from '../core/id.js'
@@ -22,6 +22,8 @@ const refs = ref([])
 const tagsText = ref('')
 const aliasText = ref('')
 const addDir = ref('NE')
+const addAction = ref('stand')
+const addKey = computed(() => joinVariant(addAction.value, addDir.value))
 const fileReplace = ref(null)
 const fileAdd = ref(null)
 const previewBox = ref(null)
@@ -143,17 +145,17 @@ async function onAddVariant(e) {
   e.target.value = ''
   if (!file) return
   try {
-    await repo.addVariantFromFile(props.assetId, addDir.value, file)
-    dir.value = addDir.value
+    await repo.addVariantFromFile(props.assetId, addKey.value, file)
+    dir.value = addKey.value
     await afterChange()
-    ui.toast(`已加入 ${DIRECTION_LABELS[addDir.value]} 方向圖`, 'ok')
+    ui.toast(`已加入 ${variantLabel(addKey.value)} 方向圖`, 'ok')
   } catch (err) {
     ui.alert(`加入失敗：${err.message}`)
   }
 }
 
 async function removeVariant() {
-  const ok = await ui.confirm(`移除 ${DIRECTION_LABELS[dir.value]} 方向圖？若已被引用，會建立新版本，舊場景不受影響。`, { danger: true, okText: '移除' })
+  const ok = await ui.confirm(`移除 ${variantLabel(dir.value)} 方向圖？若已被引用，會建立新版本，舊場景不受影響。`, { danger: true, okText: '移除' })
   if (!ok) return
   try {
     await repo.removeVariant(props.assetId, dir.value)
@@ -209,7 +211,7 @@ async function confirmRemove() {
     <div class="row wrap dirs">
       <button v-for="(v, k) in form.variants" :key="k" class="dir checker" :class="{ active: dir === k }" @click="dir = k">
         <img :src="assets.thumbUrl(v.hash)" alt="" />
-        <span>{{ DIRECTION_LABELS[k] || k }}{{ form.defaultVariant === k ? ' ★' : '' }}</span>
+        <span>{{ variantLabel(k) }}{{ form.defaultVariant === k ? ' ★' : '' }}</span>
       </button>
     </div>
     <div v-if="geo" class="variant">
@@ -239,8 +241,11 @@ async function confirmRemove() {
       </div>
     </div>
     <div class="row">
-      <select v-model="addDir">
-        <option v-for="d in DIRECTIONS" :key="d" :value="d" :disabled="!!form.variants[d]">{{ DIRECTION_LABELS[d] }}{{ form.variants[d] ? '（已有）' : '' }}</option>
+      <select v-model="addAction" aria-label="動作">
+        <option v-for="a in ACTIONS" :key="a" :value="a">{{ ACTION_LABELS[a] }}</option>
+      </select>
+      <select v-model="addDir" aria-label="方向">
+        <option v-for="d in DIRECTIONS" :key="d" :value="d" :disabled="!!form.variants[joinVariant(addAction, d)]">{{ DIRECTION_LABELS[d] }}{{ form.variants[joinVariant(addAction, d)] ? '（已有）' : '' }}</option>
       </select>
       <button class="small" @click="fileAdd.click()">＋ 補方向圖</button>
       <input ref="fileAdd" type="file" accept="image/png,image/jpeg,image/webp" hidden @change="onAddVariant" />

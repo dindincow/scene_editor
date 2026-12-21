@@ -41,6 +41,12 @@ describe('圖片檔頭檢查（解碼前）', () => {
     expect(parseDirectionName('counter_SE.png')).toEqual({ base: 'counter', direction: 'SE' })
     expect(parseDirectionName('desk_pair.png')).toEqual({ base: 'desk_pair', direction: 'default' })
   })
+  it('依檔名推斷動作＋方向', () => {
+    expect(parseDirectionName('office_worker_sit_SE.png')).toEqual({ base: 'office_worker', direction: 'sit:SE' })
+    expect(parseDirectionName('office_worker_walk1_nw.png')).toEqual({ base: 'office_worker', direction: 'walk1:NW' })
+    expect(parseDirectionName('office_worker_stand_SE.png')).toEqual({ base: 'office_worker', direction: 'SE' })
+    expect(parseDirectionName('table_set_front.png')).toEqual({ base: 'table_set', direction: 'front' })
+  })
 })
 
 describe('ZIP 安全檢查（A12）', () => {

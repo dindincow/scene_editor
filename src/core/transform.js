@@ -14,6 +14,27 @@ export const DIRECTION_LABELS = {
   NW: '西北 NW'
 }
 
+// 動作：方向圖的 key 為「方向」（站立）或「動作:方向」，例如 sit:SE
+export const ACTIONS = ['stand', 'walk1', 'walk2', 'sit', 'type', 'drink', 'doze', 'tray', 'work']
+export const ACTION_LABELS = { stand: '站立', walk1: '走路 1', walk2: '走路 2', sit: '坐著', type: '打字', drink: '喝咖啡', doze: '打瞌睡', tray: '端盤子', work: '吧台工作' }
+export function splitVariant(key = '') {
+  const i = key.indexOf(':')
+  return i < 0 ? { action: 'stand', dir: key } : { action: key.slice(0, i), dir: key.slice(i + 1) }
+}
+export function joinVariant(action, dir) {
+  return !action || action === 'stand' ? dir : `${action}:${dir}`
+}
+export function variantLabel(key) {
+  const { action, dir } = splitVariant(key)
+  const d = DIRECTION_LABELS[dir] || dir
+  return action === 'stand' ? d : `${ACTION_LABELS[action] || action}・${d}`
+}
+// 素材有哪些動作（依 ACTIONS 順序）
+export function actionsOf(variants = {}) {
+  const set = new Set(Object.keys(variants).map((k) => splitVariant(k).action))
+  return [...ACTIONS.filter((a) => set.has(a)), ...[...set].filter((a) => !ACTIONS.includes(a))]
+}
+
 export function variantCrop(variant) {
   if (variant?.crop && variant.crop.length === 4) return variant.crop
   const [w, h] = variant?.size || [64, 64]

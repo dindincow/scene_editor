@@ -67,3 +67,15 @@ describe('排序', () => {
     expect(order).toEqual(['o4', 'o3', 'o2', 'o1'])
   })
 })
+
+import { splitVariant, joinVariant, variantLabel, actionsOf } from '../../src/core/transform.js'
+describe('動作方向 key', () => {
+  it('拆合與標籤', () => {
+    expect(splitVariant('SE')).toEqual({ action: 'stand', dir: 'SE' })
+    expect(splitVariant('sit:SE')).toEqual({ action: 'sit', dir: 'SE' })
+    expect(joinVariant('stand', 'NE')).toBe('NE')
+    expect(joinVariant('doze', 'SE')).toBe('doze:SE')
+    expect(variantLabel('sit:SE')).toBe('坐著・東南 SE')
+    expect(actionsOf({ 'sit:SE': 1, SE: 1, 'walk1:SE': 1 })).toEqual(['stand', 'walk1', 'sit'])
+  })
+})

@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { useEditorStore } from '../../stores/editor.js'
 import { useAssetStore } from '../../stores/assets.js'
 import { useUiStore } from '../../stores/ui.js'
-import { DIRECTIONS, DIRECTION_LABELS, displaySize } from '../../core/transform.js'
+import { DIRECTIONS, DIRECTION_LABELS, ACTION_LABELS, displaySize, splitVariant, joinVariant, actionsOf } from '../../core/transform.js'
 import { worldToGrid } from '../../core/grid.js'
 import { versionKey } from '../../storage/assetRepo.js'
 import NumField from './NumField.vue'
@@ -70,20 +70,34 @@ function flip(axis) {
   set({ [key]: value }, axis === 'x' ? '水平翻轉' : '垂直翻轉')
   if (value) ui.toast('鏡射後圖中的文字、光影方向可能相反，請確認', 'warn', 4000)
 }
+// 動作：單選物件時依目前方向圖的動作切換；多選只處理站立
+const actions = computed(() => (one.value ? actionsOf(version.value?.variants) : []))
+const curAction = computed(() => (one.value ? splitVariant(one.value.variant).action : 'stand'))
+const curDir = computed(() => (one.value ? splitVariant(one.value.variant).dir : ''))
 function hasVariant(d) {
-  if (one.value) return !!version.value?.variants?.[d]
-  return objs.value.every((o) => !!assets.versions[versionKey(o.assetId, o.revision)]?.variants?.[d])
+  const k = joinVariant(curAction.value, d)
+  if (one.value) return !!version.value?.variants?.[k]
+  return objs.value.every((o) => !!assets.versions[versionKey(o.assetId, o.revision)]?.variants?.[k])
+}
+function setAction(a) {
+  const vs = version.value?.variants || {}
+  const k = joinVariant(a, curDir.value)
+  const pick = vs[k] ? k : Object.keys(vs).find((x) => splitVariant(x).action === a)
+  if (pick) editor.setVariant(ids.value, pick)
 }
 const availableDirs = computed(() => DIRECTIONS.filter((d) => {
-  if (one.value) return !!version.value?.variants && (d in version.value.variants || ['NE', 'SE', 'SW', 'NW'].some((x) => x in version.value.variants) && ['NE', 'SE', 'SW', 'NW'].includes(d) || ['front', 'back'].some((x) => x in version.value.variants) && ['front', 'back', 'left', 'right'].includes(d))
-  return true
+  if (!one.value) return true
+  const vs = version.value?.variants
+  if (!vs) return false
+  const have = Object.keys(vs).filter((k) => splitVariant(k).action === curAction.value).map((k) => splitVariant(k).dir)
+  return have.includes(d) || ['NE', 'SE', 'SW', 'NW'].some((x) => have.includes(x)) && ['NE', 'SE', 'SW', 'NW'].includes(d) || ['front', 'back'].some((x) => have.includes(x)) && ['front', 'back', 'left', 'right'].includes(d)
 }))
 const commonOpacity = computed(() => (objs.value.length ? objs.value[0].opacity ?? 1 : 1))
 const commonLayer = computed(() => {
   const l = new Set(objs.value.map((o) => o.layerId))
   return l.size === 1 ? [...l][0] : ''
 })
-const open = ref({ transform: true, dir: true, anchor: true, layers: true, adv: false })
+const open = ref({ transform: true, act: true, dir: true, anchor: true, layers: true, adv: false })
 const ANCHORS = [[0, 0], [0.5, 0], [1, 0], [0, 0.5], [0.5, 0.5], [1, 0.5], [0, 1], [0.5, 1], [1, 1]]
 const curAnchor = computed(() => (info.value && !info.value.missing ? info.value.variant.anchor || [0.5, 1] : [0.5, 1]))
 const isAnchor = (a) => Math.abs(curAnchor.value[0] - a[0]) < 0.01 && Math.abs(curAnchor.value[1] - a[1]) < 0.01
@@ -94,7 +108,7 @@ function thumbFor(hash) {
 }
 const headThumb = computed(() => thumbFor(info.value && !info.value.missing ? info.value.hash : null))
 function dirThumb(d) {
-  const v = one.value ? version.value?.variants?.[d] : null
+  const v = one.value ? version.value?.variants?.[joinVariant(curAction.value, d)] : null
   return v ? thumbFor(v.hash) : ''
 }
 function shortDir(d) {
@@ -156,6 +170,13 @@ function renameGroup() {
         <div v-if="gridPos" class="faint">格座標 i={{ gridPos.i.toFixed(2) }}, j={{ gridPos.j.toFixed(2) }}（錨點位置）</div>
       </div>
 
+      <template v-if="actions.length > 1">
+        <button class="sec" @click="open.act = !open.act">{{ open.act ? '▾' : '▸' }} 動作</button>
+        <div v-show="open.act" class="acts">
+          <button v-for="a in actions" :key="a" class="small" :class="{ active: curAction === a }" data-testid="act-btn" @click="setAction(a)">{{ ACTION_LABELS[a] || a }}</button>
+        </div>
+      </template>
+
       <template v-if="availableDirs.length">
         <button class="sec" @click="open.dir = !open.dir">{{ open.dir ? '▾' : '▸' }} 方向</button>
         <div v-show="open.dir" class="dirs">
@@ -163,11 +184,11 @@ function renameGroup() {
             v-for="d in availableDirs"
             :key="d"
             class="dir"
-            :class="{ on: one.variant === d }"
+            :class="{ on: one.variant === joinVariant(curAction, d) }"
             :disabled="!hasVariant(d)"
             :title="hasVariant(d) ? `切換為 ${DIRECTION_LABELS[d]}` : `缺少 ${DIRECTION_LABELS[d]} 方向圖（已停用）`"
             data-testid="dir-btn"
-            @click="editor.setVariant(ids, d)"
+            @click="editor.setVariant(ids, joinVariant(curAction, d))"
           >
             <span class="dthumb"><img v-if="dirThumb(d)" :src="dirThumb(d)" alt="" /><span v-else class="none">⦸</span></span>
             <span class="dlabel">{{ shortDir(d) }}</span>
@@ -298,6 +319,7 @@ function renameGroup() {
 .pair .pfx { color: var(--text-3); font-size: 12px; width: 14px; }
 .pair :deep(input) { border: none; background: transparent; width: 100%; min-width: 0; }
 .pair-sel { min-width: 0; }
+.acts { display: flex; flex-wrap: wrap; gap: 6px; }
 .dirs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .dir { flex-direction: column; padding: 4px; gap: 2px; border-radius: 10px; background: var(--bg-3); border: 1px solid var(--line); }
 .dir.on { border: 2px solid var(--accent); background: var(--accent-soft); }

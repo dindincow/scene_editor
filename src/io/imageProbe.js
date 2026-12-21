@@ -1,3 +1,4 @@
+import { ACTIONS, joinVariant } from '../core/transform.js'
 // 解碼前檢查：由檔頭讀取格式、尺寸與動畫標記（不執行任何內容）
 export const IMPORT_LIMITS = {
   maxBytes: 25 * 1024 * 1024,
@@ -112,6 +113,11 @@ const SUFFIX = { front: 'front', back: 'back', left: 'left', right: 'right', ne:
 export function parseDirectionName(fileName) {
   const stem = fileName.replace(/\.[^.]+$/, '')
   const m = stem.match(/^(.*?)[_\-\s](front|back|left|right|ne|se|sw|nw)$/i)
-  if (m && m[1]) return { base: m[1], direction: SUFFIX[m[2].toLowerCase()] }
+  if (m && m[1]) {
+    // 動作：office_sit_SE.png → { base: 'office', direction: 'sit:SE' }
+    const a = m[1].match(new RegExp(`^(.+?)[_\\-\\s](${ACTIONS.join('|')})$`, 'i'))
+    if (a) return { base: a[1], direction: joinVariant(a[2].toLowerCase(), SUFFIX[m[2].toLowerCase()]) }
+    return { base: m[1], direction: SUFFIX[m[2].toLowerCase()] }
+  }
   return { base: stem, direction: 'default' }
 }

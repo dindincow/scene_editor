@@ -2,6 +2,7 @@
 // 虛擬化素材格：只渲染可視範圍內的列，支援上千筆索引
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useAssetStore } from '../stores/assets.js'
+import { actionsOf } from '../core/transform.js'
 
 const props = defineProps({
   items: { type: Array, required: true },
@@ -77,7 +78,7 @@ function onDragStart(e, a) {
           <img v-if="thumbOf(v.item)" :src="thumbOf(v.item)" alt="" draggable="false" />
           <span v-else-if="thumbOf(v.item) === null" class="missing">⚠ 缺圖</span>
           <span class="fav" :class="{ on: v.item.favorite }" role="button" :aria-label="v.item.favorite ? '取消收藏' : '收藏'" @click.stop="emit('favorite', v.item)">★</span>
-          <span v-if="Object.keys(v.item.variants).length > 1" class="dirs">{{ Object.keys(v.item.variants).length }} 向</span>
+          <span v-if="Object.keys(v.item.variants).length > 1" class="dirs">{{ actionsOf(v.item.variants).length > 1 ? `${actionsOf(v.item.variants).length} 動作` : `${Object.keys(v.item.variants).length} 向` }}</span>
         </div>
         <div class="label">{{ v.item.name }}</div>
       </div>

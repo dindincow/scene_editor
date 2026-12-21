@@ -3,7 +3,7 @@ import { computed, ref, onMounted } from 'vue'
 import { useEditorStore } from '../../stores/editor.js'
 import { useAssetStore } from '../../stores/assets.js'
 import { useGameStore, KIND_LIST, KIND_LABEL } from '../../stores/game.js'
-import { DIRECTIONS, DIRECTION_LABELS } from '../../core/transform.js'
+import { DIRECTIONS, DIRECTION_LABELS, variantLabel } from '../../core/transform.js'
 import { PORTAL_TRIGGERS, interactionStandWorld, findOwner, localStandOf } from '../../core/gameplay.js'
 import { versionKey } from '../../storage/assetRepo.js'
 import NumField from './NumField.vue'
@@ -209,7 +209,7 @@ async function check() {
               <button v-if="ent.assetId" class="small" @click="upd({ assetId: null, revision: null, variant: 'default' }, '移除 NPC 圖片')">移除</button>
             </span>
           </div>
-          <div v-if="npcVariants.length" class="faint">可用方向：{{ npcVariants.map((v) => DIRECTION_LABELS[v] || v).join('、') }}</div>
+          <div v-if="npcVariants.length" class="faint">可用方向：{{ npcVariants.map(variantLabel).join('、') }}</div>
           <input v-model="npcKeyword" placeholder="搜尋素材以指定 NPC 圖片" />
           <div class="cands">
             <button v-for="a in npcCandidates" :key="a.id" class="cand" :title="a.name" @click="chooseNpcAsset(a)">
