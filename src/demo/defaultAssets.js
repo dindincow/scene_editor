@@ -22,6 +22,7 @@ export const DEFAULT_ASSETS = [
   { file: 'coffee_wall_shelf.png', name: '牆面層架', category: '都市/家具', style: '現代', baseScale: 0.346, autoTrim: true, tags: ['層架', '咖啡廳'] },
   { file: 'coffee_grinder.png', name: '磨豆機', category: '都市/設備', style: '現代', baseScale: 1.148, autoTrim: true, tags: ['咖啡廳'] },
   { file: 'coffee_window_bar2.png', name: '窗邊長吧台 2', category: '都市/家具', style: '現代', baseScale: 1.148, autoTrim: true, tags: ['吧台', '桌子', '咖啡廳'] },
+  { file: 'coffee_back_cabinet.png', name: '後方長櫃', category: '都市/家具', style: '現代', baseScale: 1.148, autoTrim: true, tags: ['櫃子', '吧台', '咖啡廳'] },
   { file: 'coffee_register.png', name: '收銀機', category: '都市/設備', style: '現代', baseScale: 1.148, autoTrim: true, tags: ['收銀', '咖啡廳'] },
   { file: 'reception_marble_fixed.png', name: '大理石接待櫃檯', category: '都市/家具', style: '現代', baseScale: 0.33, autoTrim: true, tags: ['櫃檯', '接待'] },
   { file: 'sofa3_front.png', name: '三人沙發', category: '都市/家具', style: '現代', baseScale: 0.4, autoTrim: true, tags: ['沙發'] },
