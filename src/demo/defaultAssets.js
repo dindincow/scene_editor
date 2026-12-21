@@ -1,6 +1,6 @@
 // 內建預設素材：檔案放在 public/default-assets/{backgrounds,furniture,characters}/，首次開啟時走真實匯入流程加入素材庫（圖片不離開本機）
-import { importFiles, getAsset, saveAsset, listAssets, updateVariantGeometry, deleteAsset, setArchived } from '../storage/assetRepo.js'
-import { getSetting, setSetting } from '../storage/db.js'
+import { importFiles, getAsset, saveAsset, listAssets, updateVariantGeometry, deleteAsset, setArchived, processFile, addVariantFromFile } from '../storage/assetRepo.js'
+import { db, getSetting, setSetting } from '../storage/db.js'
 
 export const DEFAULT_ASSETS = [
   { file: 'adagency_empty.png', name: '廣告公司空辦公室', category: '場景圖', style: '現代', baseScale: 1, autoTrim: false, tags: ['底圖', '辦公室'] },
@@ -87,8 +87,56 @@ async function removeCafeAssets() {
   }
   await setSetting(REMOVE_CAFE_ASSETS_KEY, true)
 }
+// 內建素材換新圖：已匯入的素材不會因改檔而更新，這裡一次性把指定方向換成新檔，
+// 保留原本的 baseScale，並把場景裡已擺放的該素材升級到新版本（換圖後位置、大小不變）
+const REFRESH_IMAGES = [{ key: 'refreshChar01Pixel', base: 'char01', files: ['char01_front.png', 'char01_back.png', 'char01_left.png', 'char01_right.png'] }]
+const dirOf = (file) => file.replace(/\.[^.]+$/, '').split('_').pop()
+async function refreshImages() {
+  for (const fx of REFRESH_IMAGES) {
+    if (await getSetting(fx.key, false)) continue
+    const stems = fx.files.map((f) => f.replace(/\.[^.]+$/, ''))
+    const assets = (await listAssets()).filter((a) => a.baseKey === fx.base || (a.aliases || []).some((x) => stems.includes(x)))
+    for (const target of assets) {
+      let changed = false
+      for (const name of fx.files) {
+        const def = DEFAULT_ASSETS.find((d) => d.file === name)
+        const dir = dirOf(name)
+        const asset = await getAsset(target.id)
+        const old = asset.variants[dir]
+        const file = await fetchFile(def)
+        const p = await processFile(file, { autoTrim: def.autoTrim })
+        if (old?.hash === p.hash) continue
+        await addVariantFromFile(asset.id, dir, file, { autoTrim: def.autoTrim })
+        const baseScale = old?.baseScale ?? def.baseScale
+        const now = await getAsset(asset.id)
+        if (now.variants[dir].baseScale !== baseScale) await updateVariantGeometry(asset.id, dir, { baseScale })
+        changed = true
+      }
+      if (changed) await upgradeSceneRefs(target.id)
+    }
+    await setSetting(fx.key, true)
+  }
+}
+async function upgradeSceneRefs(assetId) {
+  const { revision } = await getAsset(assetId)
+  for (const s of await db.scenes.toArray()) {
+    const doc = s.doc
+    let hit = false
+    const bump = (r) => {
+      if (r?.assetId === assetId && r.revision !== revision) {
+        r.revision = revision
+        hit = true
+      }
+    }
+    bump(doc?.background)
+    for (const o of doc?.objects || []) bump(o)
+    for (const n of doc?.npcs || []) bump(n)
+    if (hit) await db.scenes.put(s)
+  }
+}
 async function applyScaleFixes() {
   await removeCafeAssets()
+  await refreshImages()
   for (const fx of RENAME_CATEGORIES) {
     if (await getSetting(fx.key, false)) continue
     for (const a of await listAssets()) {
