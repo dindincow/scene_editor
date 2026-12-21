@@ -22,8 +22,8 @@ export const STYLE = [
 // 人物動作表（--kind sheet）：同一個角色的多個動作排成一張，長相一致
 export const SHEET_STYLE = [
   'Character sprite sheet for a cozy 2D isometric life-sim game.',
-  'TRUE PIXEL ART like a 16-bit / modern indie pixel game sprite: clearly visible square pixels, hard stair-stepped pixel edges, no anti-aliasing, no smooth gradients, no vector or painted look, limited flat color palette with 2-3 shade steps, 1-pixel dark-brown pixel outline.',
-  'Chibi proportions, about 2.5 heads tall, big head, light from top-left.',
+  'Cute chibi game sprite in a SOFT modern pixel-art style exactly like the reference: big round sparkly anime eyes, cute rounded face (never realistic, even for older characters), warm soft colors, thin dark-brown outlines (not black), gentle 2-3 tone shading, subtle visible pixels.',
+  'About 2.5 heads tall, big head, small body, light from top-left.',
   'The SAME single character drawn several times, one pose per cell, all poses the same size and the same camera angle, evenly spaced in a neat grid with generous white space between poses, no overlapping, nothing cropped.',
   'No text, no labels, no floor, no furniture, no cast shadow.'
 ].join(' ')
