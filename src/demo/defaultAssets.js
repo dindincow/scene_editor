@@ -33,6 +33,8 @@ export const DEFAULT_ASSETS = [
   // NPC（char06 與主角 boss.png 為同一張，已省略）：與主角同規格的 6×2 動作表，取正面站立、背面站立兩格
   { file: 'char01_front.png', name: 'NPC 01', category: '角色/NPC', style: '現代', baseScale: 0.5, autoTrim: true, tags: ['人物', 'NPC'] },
   { file: 'char01_back.png', name: 'NPC 01', category: '角色/NPC', style: '現代', baseScale: 0.5, autoTrim: true, tags: ['人物', 'NPC'] },
+  { file: 'char01_left.png', name: 'NPC 01', category: '角色/NPC', style: '現代', baseScale: 0.5, autoTrim: true, tags: ['人物', 'NPC'] },
+  { file: 'char01_right.png', name: 'NPC 01', category: '角色/NPC', style: '現代', baseScale: 0.5, autoTrim: true, tags: ['人物', 'NPC'] },
   { file: 'char02_front.png', name: 'NPC 02', category: '角色/NPC', style: '現代', baseScale: 0.5, autoTrim: true, tags: ['人物', 'NPC'] },
   { file: 'char02_back.png', name: 'NPC 02', category: '角色/NPC', style: '現代', baseScale: 0.5, autoTrim: true, tags: ['人物', 'NPC'] },
   { file: 'char03_front.png', name: 'NPC 03', category: '角色/NPC', style: '現代', baseScale: 0.5, autoTrim: true, tags: ['人物', 'NPC'] },
