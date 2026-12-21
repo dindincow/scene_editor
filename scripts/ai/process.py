@@ -75,7 +75,7 @@ def main():
     ap.add_argument('--folder', required=True, choices=sorted(FOLDERS))
     ap.add_argument('--name', required=True, help='英文檔名（不含 .png），不可用 cafe_ 開頭')
     ap.add_argument('--tolerance', type=int, default=24, help='去白底的容許值（0–80）')
-    ap.add_argument('--outline', type=int, default=0, help='角色外框粗細（以 256px 高為準，建議 3；0 = 不加）')
+    ap.add_argument('--outline', type=int, default=0, help='角色外框粗細（以 256px 高為準，建議 5；0 = 不加）')
     args = ap.parse_args()
 
     if args.name.startswith('cafe_') or args.name.startswith('cafe/'):
