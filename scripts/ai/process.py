@@ -52,12 +52,30 @@ def clean_and_crop(im, pad=2):
     return im.crop((max(0, x0 - pad), max(0, y0 - pad), min(im.width, x1 + pad), min(im.height, y1 + pad)))
 
 
+OUTLINE_COLOR = (60, 35, 25)
+
+
+def add_outline(im, width, color=OUTLINE_COLOR):
+    """外圍加一圈深咖啡色外框。width 以「高 256px 的角色圖」為準，依圖高等比換算。"""
+    from PIL import ImageFilter
+    w = max(1, round(width * im.height / 256))
+    pad = w + 1
+    big = Image.new('RGBA', (im.width + 2 * pad, im.height + 2 * pad))
+    big.paste(im, (pad, pad))
+    a = big.getchannel('A').point(lambda v: 255 if v > 100 else 0).filter(ImageFilter.MaxFilter(2 * w + 1))
+    out = Image.new('RGBA', big.size, color + (0,))
+    out.putalpha(a)
+    out.alpha_composite(big)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('src')
     ap.add_argument('--folder', required=True, choices=sorted(FOLDERS))
     ap.add_argument('--name', required=True, help='英文檔名（不含 .png），不可用 cafe_ 開頭')
     ap.add_argument('--tolerance', type=int, default=24, help='去白底的容許值（0–80）')
+    ap.add_argument('--outline', type=int, default=0, help='角色外框粗細（以 256px 高為準，建議 3；0 = 不加）')
     args = ap.parse_args()
 
     if args.name.startswith('cafe_') or args.name.startswith('cafe/'):
@@ -76,6 +94,8 @@ def main():
         if opaque:
             im = remove_white_background(im, args.tolerance)
         result = clean_and_crop(im)
+        if args.outline:
+            result = add_outline(result, args.outline)
 
     os.makedirs(out_dir, exist_ok=True)
     result.save(out, optimize=True)

@@ -7,6 +7,7 @@
    - 金鑰在 `.env.local`（見 `.env.example`）。OpenAI 直接輸出透明背景；Grok 不支援透明，會要求純白底。
    - 畫風統一由 `scripts/ai/generate.mjs` 的 `STYLE` 控制。要畫風、比例一致時加 `--ref assets/reference/比例對照.png`。
 2. 挑圖後處理：`npm run ai:process -- inbox/<檔案> --folder furniture|backgrounds|characters --name <英文檔名>`
+   - 角色一律加 `--outline 3`（深咖啡色外框，粗細以 256px 高換算，統一畫風）。
    - 不透明圖自動從邊緣去白底；清 alpha < 16 的雜點並裁邊；場景圖放大成 1920×1080 不裁邊。
    - 輸出 `public/default-assets/<folder>/<name>.png`，原圖搬到 `assets/`。
 3. 登記：在 `src/demo/defaultAssets.js` 的 `DEFAULT_ASSETS` 加一筆（中文名稱、分類、baseScale、tags）。
