@@ -37,10 +37,7 @@ export async function ensureStarterScene() {
   return rec
 }
 
-// 櫻花咖啡廳（統一規格 1920×1080，由 1672×941 等比放大 1.1483 倍）：依地板磁磚交點量測
-// 一格往右下 (87.27,39.04)、往左下 (-88.42,37.32)，約 24°；原點取中央走道的一個磁磚交點
-export const CAFE_GRID = { type: 'custom', origin: [780.86, 685.83], u: [87.27, 39.04], v: [-88.42, 37.32], step: 1 }
-// 不再自動建立咖啡廳入門專案（使用者要求移除）；家具與空房仍在素材庫。
+// 咖啡廳素材已全部移除。
 // 一次性清除先前自動建立的「櫻花咖啡廳」專案（移到已刪除，非永久刪除）
 const REMOVE_CAFE_KEY = 'removedCafeProjects'
 

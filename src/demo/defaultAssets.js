@@ -1,12 +1,9 @@
 // 內建預設素材：檔案放在 public/default-assets/，首次開啟時走真實匯入流程加入素材庫（圖片不離開本機）
-import { importFiles, getAsset, saveAsset, listAssets, updateVariantGeometry } from '../storage/assetRepo.js'
+import { importFiles, getAsset, saveAsset, listAssets, updateVariantGeometry, deleteAsset, setArchived } from '../storage/assetRepo.js'
 import { getSetting, setSetting } from '../storage/db.js'
-import { CAFE_ITEMS, CAFE_SCALE } from './cafeLayout.js'
 
 export const DEFAULT_ASSETS = [
   { file: 'adagency_empty.png', name: '廣告公司空辦公室', category: '場景圖', style: '現代', baseScale: 1, autoTrim: false, tags: ['底圖', '辦公室'] },
-  // 櫻花咖啡廳空房（原圖 1672×941 等比放大成統一規格 1920×1080，等角約 24°）；家具為下方 cafe/ 分層素材
-  { file: 'cafe_empty_1080.png', name: '櫻花咖啡廳（空房）', category: '場景圖', style: '現代', baseScale: 1, autoTrim: false, tags: ['底圖', '咖啡廳'] },
   { file: 'reception_marble_fixed.png', name: '大理石接待櫃檯', category: '都市/家具', style: '現代', baseScale: 0.33, autoTrim: true, tags: ['櫃檯', '接待'] },
   { file: 'sofa3_front.png', name: '三人沙發', category: '都市/家具', style: '現代', baseScale: 0.4, autoTrim: true, tags: ['沙發'] },
   { file: 'armchair_front.png', name: '單人扶手椅', category: '都市/家具', style: '現代', baseScale: 0.5, autoTrim: true, tags: ['椅子', '沙發'] },
@@ -23,9 +20,7 @@ export const DEFAULT_ASSETS = [
   { file: 'char04_front.png', name: 'NPC 04', category: '角色/NPC', style: '現代', baseScale: 0.5, autoTrim: true, tags: ['人物', 'NPC'] },
   { file: 'char04_back.png', name: 'NPC 04', category: '角色/NPC', style: '現代', baseScale: 0.5, autoTrim: true, tags: ['人物', 'NPC'] },
   { file: 'char05_front.png', name: 'NPC 05', category: '角色/NPC', style: '現代', baseScale: 0.5, autoTrim: true, tags: ['人物', 'NPC'] },
-  { file: 'char05_back.png', name: 'NPC 05', category: '角色/NPC', style: '現代', baseScale: 0.5, autoTrim: true, tags: ['人物', 'NPC'] },
-  // 咖啡廳家具：原生尺寸 × CAFE_SCALE，與 1920×1080 空房同比例；不裁邊，座標才能對回原位；檔名的 _left/_right 不是方向，不合併
-  ...CAFE_ITEMS.map((it) => ({ file: it.file, name: it.name, category: it.category, style: '現代', baseScale: CAFE_SCALE, autoTrim: false, mergeDirections: false, setName: '櫻花咖啡廳', tags: ['咖啡廳'] }))
+  { file: 'char05_back.png', name: 'NPC 05', category: '角色/NPC', style: '現代', baseScale: 0.5, autoTrim: true, tags: ['人物', 'NPC'] }
 ]
 
 const SETTING_KEY = 'defaultAssetsSeeded'
@@ -50,7 +45,20 @@ const SCALE_FIXES = [{ key: 'fixSofaScale04', alias: 'sofa3_front', from: 0.5, t
 const CATEGORY_FIXES = [{ key: 'fixBossCategory', alias: 'boss_front', from: '共用/角色比例尺', to: '角色/主角' }]
 // 舊版底圖放在「共用/參考底圖」，統一改到「場景圖」
 const RENAME_CATEGORIES = [{ key: 'fixSceneCategory', from: '共用/參考底圖', to: '場景圖' }]
+// 咖啡廳素材已移除：一次性清掉先前匯入素材庫的咖啡廳底圖與家具（仍被場景引用的改為封存）
+const REMOVE_CAFE_ASSETS_KEY = 'removedCafeAssets'
+const isCafeAlias = (x) => /^(cafe_|cafe\/)/.test(x)
+async function removeCafeAssets() {
+  if (await getSetting(REMOVE_CAFE_ASSETS_KEY, false)) return
+  for (const a of await listAssets()) {
+    if (!(a.aliases || []).some(isCafeAlias)) continue
+    const r = await deleteAsset(a.id)
+    if (!r.ok) await setArchived(a.id, true)
+  }
+  await setSetting(REMOVE_CAFE_ASSETS_KEY, true)
+}
 async function applyScaleFixes() {
+  await removeCafeAssets()
   for (const fx of RENAME_CATEGORIES) {
     if (await getSetting(fx.key, false)) continue
     for (const a of await listAssets()) {
