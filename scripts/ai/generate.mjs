@@ -19,6 +19,15 @@ export const STYLE = [
   'Exactly one object, centered, fully visible with nothing cropped, no people, no text, no floor, no cast shadow.'
 ].join(' ')
 
+// 人物動作表（--kind sheet）：同一個角色的多個動作排成一張，長相一致
+export const SHEET_STYLE = [
+  'Character sprite sheet for a cozy 2D isometric life-sim game.',
+  'TRUE PIXEL ART like a 16-bit / modern indie pixel game sprite: clearly visible square pixels, hard stair-stepped pixel edges, no anti-aliasing, no smooth gradients, no vector or painted look, limited flat color palette with 2-3 shade steps, 1-pixel dark-brown pixel outline.',
+  'Chibi proportions, about 2.5 heads tall, big head, light from top-left.',
+  'The SAME single character drawn several times, one pose per cell, all poses the same size and the same camera angle, evenly spaced in a neat grid with generous white space between poses, no overlapping, nothing cropped.',
+  'No text, no labels, no floor, no furniture, no cast shadow.'
+].join(' ')
+
 function loadEnv() {
   const file = path.join(ROOT, '.env.local')
   if (!fs.existsSync(file)) return
@@ -82,20 +91,21 @@ async function openai({ prompt, n, ref }) {
 }
 
 // Grok：不支援透明背景，要求純白底，之後由 process.py 去白底
-async function grok({ prompt, n, ref }) {
+async function grok({ prompt, n, ref, kind, aspect, res: resolution }) {
   const key = need('XAI_API_KEY')
   const model = process.env.XAI_IMAGE_MODEL || 'grok-imagine-image-2.0'
   const base = process.env.XAI_BASE_URL || 'https://api.grok.com/v1'
-  const fullPrompt = `${STYLE} Plain solid pure white background (#FFFFFF), nothing else in the background. Object: ${prompt}`
+  const style = kind === 'sheet' ? SHEET_STYLE : STYLE
+  const fullPrompt = `${style} Plain solid pure white background (#FFFFFF), nothing else in the background. ${kind === 'sheet' ? 'Character and poses' : 'Object'}: ${prompt}`
   const headers = { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }
-  const common = { model, n, aspect_ratio: '1:1', resolution: '1k', response_format: 'b64_json' }
+  const common = { model, n, aspect_ratio: aspect || '1:1', resolution: resolution || '1k', response_format: 'b64_json' }
   let res
   if (ref) {
     const dataUrl = `data:image/png;base64,${fs.readFileSync(ref).toString('base64')}`
     res = await fetch(`${base}/images/edits`, {
       method: 'POST',
       headers,
-      body: JSON.stringify({ ...common, prompt: `${fullPrompt} Match the art style and scale of <IMAGE_0>, but draw only the requested object.`, images: [{ url: dataUrl, type: 'image_url' }] })
+      body: JSON.stringify({ ...common, prompt: kind === 'sheet' ? `${fullPrompt} Match the art style, line weight, proportions and rendering quality of <IMAGE_0>, but draw the character described here.` : `${fullPrompt} Match the art style and scale of <IMAGE_0>, but draw only the requested object.`, images: [{ url: dataUrl, type: 'image_url' }] })
     })
   } else {
     res = await fetch(`${base}/images/generations`, { method: 'POST', headers, body: JSON.stringify({ ...common, prompt: fullPrompt }) })
@@ -110,7 +120,7 @@ async function main() {
   loadEnv()
   const args = parseArgs(process.argv.slice(2))
   if (!args.prompt || !args.name) {
-    console.log('用法：npm run ai:gen -- --provider openai|grok --name 英文檔名 --prompt "要畫的物件" [--n 1-4] [--ref 參考圖.png]')
+    console.log('用法：npm run ai:gen -- --provider openai|grok --name 英文檔名 --prompt "要畫的物件" [--n 1-4] [--ref 參考圖.png] [--kind sheet] [--aspect 3:2] [--res 1k|2k]')
     process.exit(1)
   }
   if (!/^[a-z0-9_]+$/.test(args.name)) throw new Error('--name 只能用小寫英文、數字、底線，例如 potted_plant')
@@ -121,10 +131,11 @@ async function main() {
   const images = await run(args)
   fs.mkdirSync(INBOX, { recursive: true })
   const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)
+  const rand = Math.random().toString(36).slice(2, 6) // 同一秒產的圖不會互相覆蓋
   images.forEach((buf, i) => {
     // 依實際內容決定副檔名（Grok 會回傳 JPEG）
     const ext = buf[0] === 0xff && buf[1] === 0xd8 ? 'jpg' : buf.slice(0, 4).toString() === 'RIFF' ? 'webp' : 'png'
-    const file = path.join(INBOX, `${args.name}__${args.provider}_${stamp}${images.length > 1 ? `_${i + 1}` : ''}.${ext}`)
+    const file = path.join(INBOX, `${args.name}__${args.provider}_${stamp}_${rand}${images.length > 1 ? `_${i + 1}` : ''}.${ext}`)
     fs.writeFileSync(file, buf)
     console.log('已存：', path.relative(ROOT, file))
   })
