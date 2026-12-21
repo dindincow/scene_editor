@@ -1,6 +1,6 @@
 <script setup>
 import { ensureDefaultAssets } from '../demo/defaultAssets.js'
-import { ensureStarterScene, ensureCafeScene } from '../demo/starterScene.js'
+import { ensureStarterScene, removeCafeProjects } from '../demo/starterScene.js'
 import { ref, computed, onMounted, onBeforeUnmount, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import * as repo from '../storage/projectRepo.js'
@@ -76,7 +76,7 @@ onMounted(async () => {
   profiles.value = await listProfiles()
   try {
     await ensureDefaultAssets()
-    await ensureCafeScene() // 先建咖啡廳，讓星耀廣告維持首頁預設專案
+    await removeCafeProjects()
     await ensureStarterScene()
   } catch (err) {
     console.warn('入門場景建立失敗', err)
