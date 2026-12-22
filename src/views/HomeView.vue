@@ -1,6 +1,6 @@
 <script setup>
 import { ensureDefaultAssets } from '../demo/defaultAssets.js'
-import { ensureStarterScene, removeCafeProjects, ensureCoffeeShopScene } from '../demo/starterScene.js'
+import { ensureStarterScene, removeCafeProjects, ensureCoffeeShopScene, ensureCoffeeLayoutScene, fixCoffeeShopGrid } from '../demo/starterScene.js'
 import { ref, computed, onMounted, onBeforeUnmount, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import * as repo from '../storage/projectRepo.js'
@@ -77,6 +77,8 @@ onMounted(async () => {
   try {
     await ensureDefaultAssets()
     await removeCafeProjects()
+    await fixCoffeeShopGrid()
+    await ensureCoffeeLayoutScene()
     await ensureCoffeeShopScene() // 先建咖啡廳，讓星耀廣告維持首頁預設專案
     await ensureStarterScene()
   } catch (err) {
